@@ -59,16 +59,31 @@
     }
     .region-grid, .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
     .module-grid { grid-template-columns: 1fr; }
-    .region-card, .module-card, .major-chip, .school-item, .chip {
+    .region-card, .module-card, .major-chip, .school-item, .chip, .ap-course {
       text-align: left; border: 1px solid var(--line); background: #1c2440;
       color: var(--text); cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
     .region-card, .module-card {
       border-radius: 18px; padding: 18px 16px;
     }
     .region-card { min-height: 128px; }
-    .region-card:hover, .module-card:hover, .school-item:hover, .chip.active, .major-chip.active {
+    .region-card:hover, .module-card:hover, .school-item:hover, .chip:hover, .major-chip:hover, .ap-course:hover {
       border-color: var(--green);
+    }
+    .region-card:active, .module-card:active, .school-item:active,
+    .chip:active, .major-chip:active, .ap-course:active,
+    .region-card.active, .module-card.active, .school-item.active,
+    .chip.active, .major-chip.active, .ap-course.picked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #062014;
+    }
+    .region-card:active p, .module-card:active p, .school-item:active p,
+    .region-card.active p, .module-card.active p, .school-item.active p,
+    .region-card:active h2, .module-card:active h2, .school-item:active h3,
+    .region-card.active h2, .module-card.active h2, .school-item.active h3 {
+      color: #062014;
     }
     .region-card .emoji, .module-card .emoji { font-size: 28px; display: block; margin-bottom: 8px; }
     .region-card h2, .module-card h2 { margin: 0 0 6px; font-size: 1.15rem; }
@@ -108,9 +123,7 @@
     .chip, .major-chip {
       border-radius: 999px; padding: 8px 12px; font-size: 14px;
     }
-    .chip.active, .major-chip.active {
-      background: rgba(61, 255, 160, 0.16); color: var(--green); font-weight: 600;
-    }
+    .chip.active, .major-chip.active { font-weight: 700; }
     .major-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .ruler-label {
       display: flex; justify-content: space-between;
@@ -129,6 +142,7 @@
     .range-tag {
       position: absolute; top: 28px; transform: translateX(-50%);
       font-size: 12px; color: var(--green); white-space: nowrap; font-weight: 600;
+      max-width: 94%; overflow: hidden; text-overflow: ellipsis;
     }
     .you-marker {
       position: absolute; top: 0; transform: translateX(-50%);
@@ -157,6 +171,7 @@
       min-width: 78px; text-align: center; font-weight: 800; font-size: 1.05rem;
       color: var(--gold); background: rgba(255, 209, 102, 0.1);
       border-radius: 12px; padding: 8px 10px;
+      max-width: 58%; line-height: 1.25; white-space: normal;
     }
     .verdict {
       display: flex; gap: 14px; align-items: center; margin-top: 16px;
@@ -215,11 +230,10 @@
       width: 100%; margin: 10px 0 4px; color: var(--gold); font-size: 12px; font-weight: 700;
     }
     .ap-course {
-      border: 1px solid var(--line); background: #1c2440; color: var(--text);
-      border-radius: 12px; padding: 8px 10px; font-size: 13px; cursor: pointer; text-align: left;
+      border-radius: 12px; padding: 8px 10px; font-size: 13px;
     }
-    .ap-course.core { border-color: rgba(255, 209, 102, 0.45); }
-    .ap-course.picked { background: rgba(61, 255, 160, 0.16); border-color: var(--green); color: var(--green); }
+    .ap-course.core { box-shadow: inset 3px 0 0 var(--gold); }
+    .ap-course.picked { font-weight: 700; }
     .req-banner {
       margin-top: 12px; padding: 14px; border-radius: 14px;
       background: rgba(255, 209, 102, 0.08); border: 1px solid rgba(255, 209, 102, 0.3);
@@ -227,7 +241,16 @@
     }
     .req-banner b { color: var(--gold); }
     .subcard .target-line { margin-top: 0; font-size: 0.98rem; }
-    .hidden { display: none !important; }
+    .ap-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .school-item.blocked { opacity: 0.5; }
+    .deny-toast {
+      display: none; position: fixed; left: 50%; top: 16%; transform: translateX(-50%);
+      z-index: 40; max-width: min(92vw, 420px); padding: 14px 16px; border-radius: 14px;
+      background: #3a1520; border: 1px solid var(--red); color: #ffd6dc;
+      font-weight: 700; text-align: center; line-height: 1.5;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    }
+    .deny-toast.show { display: block; }
     footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
     @media (max-width: 480px) {
       h1 { font-size: 1.4rem; }
@@ -240,15 +263,24 @@
     <section class="view show" id="viewHome">
       <div class="eyebrow">升学雷达 · 探头 6</div>
       <h1>标化 / 软实力定位器</h1>
-      <p class="lead">先选留学地区，再点学校。每所学校里有三块标尺：标化、竞赛、活动。</p>
-      <div class="card"><div class="region-grid" id="regionGrid"></div></div>
+      <p class="lead">先选国籍，再选留学地区。点学校时，这个身份申不了会提示。</p>
+      <div class="card">
+        <p class="target-line">① 你的国籍 / 申请身份</p>
+        <p class="hint">必须先选。后面只按这个身份判断能不能申。</p>
+        <div class="chips" id="nationChips"></div>
+        <p class="lead" id="nationHint">还没选国籍。</p>
+      </div>
+      <div class="card">
+        <p class="target-line">② 留学地区</p>
+        <div class="region-grid" id="regionGrid"></div>
+      </div>
       <footer>数据来自 QS2026 Top100。区间和建议都不是录取保证。</footer>
     </section>
 
     <section class="view" id="viewList">
-      <button class="back" id="backHome">← 返回选地区</button>
+      <button class="back" id="backHome">← 返回国籍和地区</button>
       <h1 id="listTitle">学校列表</h1>
-      <p class="lead">点学校名字，进入三个模块。</p>
+      <p class="lead" id="listLead">点学校名字，进入三个模块。</p>
       <input class="search" id="searchBox" type="search" placeholder="搜中文名 / 英文名" />
       <div class="school-list" id="schoolList"></div>
     </section>
@@ -258,7 +290,7 @@
       <p class="target-line" id="hubTitle">目标校</p>
       <p class="en-name" id="hubEn"></p>
       <div class="module-grid">
-        <button class="module-card" data-mod="tests"><span class="emoji">📏</span><h2>标化</h2><p>SAT 单独一把尺。AP / A-Level / IB 都有门数 + 分数。托福 / 雅思二选一。</p></button>
+        <button class="module-card" data-mod="tests"><span class="emoji">📏</span><h2>标化</h2><p>SAT 单独一把尺。AP / A-Level / IB 三个都能对照，不跟国家绑定。托福 / 雅思二选一。</p></button>
         <button class="module-card" data-mod="comps"><span class="emoji">🏆</span><h2>竞赛</h2><p>先选理科或文科专业，再输入你的竞赛，看这所学校是否点名。</p></button>
         <button class="module-card" data-mod="acts"><span class="emoji">🌱</span><h2>活动</h2><p>写下你的活动，对照这所学校的活动重点，给出改进建议。</p></button>
       </div>
@@ -274,6 +306,7 @@
 
       <section class="card">
         <p class="target-line">课程体系：按专业对照</p>
+        <p class="hint">点 AP、A-Level 或 IB 都能评估。跟学校在哪个国家无关。该校有原文就对照原文；没有就用这个专业的竞争带。</p>
         <div class="chips" id="currChips"></div>
 
         <p class="target-line">① 选专业</p>
@@ -304,20 +337,31 @@
           <div class="ap-grid" id="apOtherList"></div>
         </div>
 
-        <div class="subcard">
+        <div class="subcard" id="currCountWrap">
           <p class="target-line" id="currCountTitle">④ 对照门数</p>
+          <p class="lead" id="apCountNow" style="margin:6px 0 8px;font-size:1.7rem;font-weight:800;color:var(--gold);">现在 0 门</p>
           <div id="currCount"></div>
         </div>
-        <div class="subcard">
+        <div class="subcard" id="currScoreCard">
           <p class="target-line" id="currScoreTitle">⑤ 对照分数</p>
           <div id="currScore"></div>
+          <div id="apDiffWrap" class="hidden">
+            <p class="hint">按你勾的课看：有没有核心课、难不难。勾课会马上更新。</p>
+            <div class="verdict none" id="apDiffVerdict">
+              <div class="verdict-icon">📋</div>
+              <div>
+                <h2 id="apDiffTitle">还没勾课</h2>
+                <p id="apDiffDesc">先在上面勾 AP。</p>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="subcard hidden" id="currSubWrap">
           <p class="target-line" id="currSubTitle">单科分数</p>
           <div id="currSub"></div>
         </div>
 
-        <p class="target-line">⑥ 结论：达标了没有</p>
+        <p class="target-line">⑦ 结论：达标了没有</p>
         <div class="verdict none" id="currEval">
           <div class="verdict-icon">📋</div>
           <div>
@@ -393,11 +437,13 @@
       </section>
     </section>
   </div>
+  <div id="denyToast" class="deny-toast"></div>
 
   <script src="schools-data.js"></script>
   <script>
     const SAT_MIN = 1000, SAT_MAX = 1600, SAT_STEP = 10;
     const ALEVEL = ["CCC","BCC","BBC","BBB","ABB","AAB","AAA","A*AA","A*A*A","A*A*A*"];
+    const IDENTITIES = ["中国大陆", "中国香港", "中国澳门", "中国台湾", "美国", "英国", "加拿大", "新加坡", "澳大利亚", "其他"];
     const REGIONS = [
       { key: "美国", title: "美国", emoji: "🇺🇸", desc: "看 SAT/ACT 分位比较多" },
       { key: "英国", title: "英国", emoji: "🇬🇧", desc: "更多看 A-Level / IB / 入学考试" },
@@ -427,46 +473,46 @@
       { track: "文科", name: "艺术 / 设计", keys: "arts design athletics 艺术 设计" }
     ];
     const AP_COURSES = [
-      { name: "Calculus AB", hard: 2, group: "数学与计算机" },
-      { name: "Calculus BC", hard: 3, group: "数学与计算机" },
-      { name: "Precalculus", hard: 1, group: "数学与计算机" },
-      { name: "Statistics", hard: 2, group: "数学与计算机" },
-      { name: "Computer Science A", hard: 3, group: "数学与计算机" },
-      { name: "Computer Science Principles", hard: 1, group: "数学与计算机" },
-      { name: "Biology", hard: 2, group: "科学" },
-      { name: "Chemistry", hard: 3, group: "科学" },
-      { name: "Environmental Science", hard: 1, group: "科学" },
-      { name: "Physics 1: Algebra-Based", hard: 2, group: "科学" },
-      { name: "Physics 2: Algebra-Based", hard: 2, group: "科学" },
-      { name: "Physics C: Mechanics", hard: 3, group: "科学" },
-      { name: "Physics C: Electricity and Magnetism", hard: 3, group: "科学" },
-      { name: "English Language and Composition", hard: 2, group: "英语" },
-      { name: "English Literature and Composition", hard: 2, group: "英语" },
-      { name: "United States History", hard: 2, group: "历史与社会科学" },
-      { name: "World History: Modern", hard: 2, group: "历史与社会科学" },
-      { name: "European History", hard: 2, group: "历史与社会科学" },
+      { name: "Calculus AB", hard: 3, group: "数学与计算机", five: 20, tag: "中难" },
+      { name: "Calculus BC", hard: 3, group: "数学与计算机", five: 44, trap: "5分虚高" },
+      { name: "Precalculus", hard: 1, group: "数学与计算机", five: 28, water: true, tag: "较易" },
+      { name: "Statistics", hard: 3, group: "数学与计算机", five: 17, tag: "难" },
+      { name: "Computer Science A", hard: 2, group: "数学与计算机", five: 26, trap: "5分偏高" },
+      { name: "Computer Science Principles", hard: 3, group: "数学与计算机", five: 11, tag: "满分难" },
+      { name: "Biology", hard: 3, group: "科学", five: 15, tag: "难" },
+      { name: "Chemistry", hard: 2, group: "科学", five: 18, tag: "中难" },
+      { name: "Environmental Science", hard: 2, group: "科学", five: 13, water: true, tag: "中难" },
+      { name: "Physics 1: Algebra-Based", hard: 3, group: "科学", five: 18, tag: "难" },
+      { name: "Physics 2: Algebra-Based", hard: 2, group: "科学", five: 13, tag: "中难" },
+      { name: "Physics C: Mechanics", hard: 3, group: "科学", five: 20, tag: "难" },
+      { name: "Physics C: Electricity and Magnetism", hard: 3, group: "科学", five: 23, tag: "难" },
+      { name: "English Language and Composition", hard: 3, group: "英语", five: 13, tag: "中国考生短板" },
+      { name: "English Literature and Composition", hard: 3, group: "英语", tag: "难" },
+      { name: "United States History", hard: 3, group: "历史与社会科学", five: 14, tag: "中难" },
+      { name: "World History: Modern", hard: 3, group: "历史与社会科学", five: 12, tag: "难" },
+      { name: "European History", hard: 3, group: "历史与社会科学", five: 13, tag: "中难" },
       { name: "African American Studies", hard: 2, group: "历史与社会科学" },
-      { name: "United States Government and Politics", hard: 2, group: "历史与社会科学" },
-      { name: "Comparative Government and Politics", hard: 2, group: "历史与社会科学" },
-      { name: "Human Geography", hard: 1, group: "历史与社会科学" },
-      { name: "Macroeconomics", hard: 2, group: "历史与社会科学" },
-      { name: "Microeconomics", hard: 2, group: "历史与社会科学" },
-      { name: "Psychology", hard: 1, group: "历史与社会科学" },
-      { name: "Chinese Language and Culture", hard: 2, group: "世界语言" },
+      { name: "United States Government and Politics", hard: 2, group: "历史与社会科学", five: 14, tag: "中" },
+      { name: "Comparative Government and Politics", hard: 2, group: "历史与社会科学", five: 16, tag: "中" },
+      { name: "Human Geography", hard: 2, group: "历史与社会科学", five: 18, water: true, tag: "中" },
+      { name: "Macroeconomics", hard: 2, group: "历史与社会科学", five: 18, tag: "中" },
+      { name: "Microeconomics", hard: 2, group: "历史与社会科学", five: 19, tag: "中" },
+      { name: "Psychology", hard: 2, group: "历史与社会科学", five: 19, water: true, tag: "中" },
+      { name: "Chinese Language and Culture", hard: 1, group: "世界语言", five: 55, water: true, trap: "母语红利" },
       { name: "French Language and Culture", hard: 2, group: "世界语言" },
       { name: "German Language and Culture", hard: 2, group: "世界语言" },
       { name: "Italian Language and Culture", hard: 2, group: "世界语言" },
-      { name: "Japanese Language and Culture", hard: 2, group: "世界语言" },
-      { name: "Latin", hard: 2, group: "世界语言" },
-      { name: "Spanish Language and Culture", hard: 2, group: "世界语言" },
-      { name: "Spanish Literature and Culture", hard: 2, group: "世界语言" },
-      { name: "2-D Art and Design", hard: 2, group: "艺术" },
-      { name: "3-D Art and Design", hard: 2, group: "艺术" },
-      { name: "Drawing", hard: 2, group: "艺术" },
-      { name: "Art History", hard: 2, group: "艺术" },
-      { name: "Music Theory", hard: 2, group: "艺术" },
-      { name: "Seminar (Capstone)", hard: 2, group: "Capstone" },
-      { name: "Research (Capstone)", hard: 3, group: "Capstone" }
+      { name: "Japanese Language and Culture", hard: 1, group: "世界语言", five: 40, water: true, trap: "母语红利" },
+      { name: "Latin", hard: 3, group: "世界语言", five: 13, tag: "通过率最低" },
+      { name: "Spanish Language and Culture", hard: 1, group: "世界语言", five: 24, water: true, trap: "母语红利" },
+      { name: "Spanish Literature and Culture", hard: 3, group: "世界语言", five: 9, tag: "满分难" },
+      { name: "2-D Art and Design", hard: 3, group: "艺术", five: 12, tag: "满分难" },
+      { name: "3-D Art and Design", hard: 3, group: "艺术", five: 7, tag: "满分最难" },
+      { name: "Drawing", hard: 1, group: "艺术", water: true, tag: "作品集" },
+      { name: "Art History", hard: 3, group: "艺术", five: 16, tag: "中难" },
+      { name: "Music Theory", hard: 3, group: "艺术", tag: "难" },
+      { name: "Seminar (Capstone)", hard: 2, group: "Capstone", five: 9, tag: "满分难" },
+      { name: "Research (Capstone)", hard: 2, group: "Capstone", five: 9, tag: "满分难" }
     ];
     const AP_GROUPS = ["数学与计算机", "科学", "英语", "历史与社会科学", "世界语言", "艺术", "Capstone"];
     const AL_COURSES = [
@@ -582,26 +628,26 @@
     };
     // 按专业的最低建议：门数 + 分数 + 核心课。这是竞争带，不是官方录取线。
     const MAJOR_REQ = {
-      "计算机 / AI": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Computer Science A"], hard: ["Calculus BC", "Computer Science A", "Physics C: Mechanics"], alevel: "Math + Further Math + Physics，常见 A*A*A", ib: "Math AA HL + 一门理科 HL，总分常见 40+" },
-      "电子 / 电气工程": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Physics C: Mechanics", "Physics C: Electricity and Magnetism"], hard: ["Calculus BC", "Physics C: Mechanics", "Physics C: Electricity and Magnetism"], alevel: "Math + Physics + Further Math，常见 A*A*A", ib: "Math AA HL + Physics HL，总分常见 40+" },
-      "机械工程": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Physics C: Mechanics"], hard: ["Calculus BC", "Physics C: Mechanics", "Chemistry"], alevel: "Math + Physics + 一门理科，常见 A*AA–A*A*A", ib: "Math AA HL + Physics HL，总分常见 39+" },
-      "数学": { apMin: 5, apScore: 4, apTarget: 5, core: ["Calculus BC", "Statistics"], hard: ["Calculus BC", "Computer Science A", "Physics C: Mechanics"], alevel: "Math + Further Math 几乎是标配，常见 A*A*A", ib: "Math AA HL，总分常见 40+" },
-      "物理": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Physics C: Mechanics", "Physics C: Electricity and Magnetism"], hard: ["Calculus BC", "Physics C: Mechanics", "Physics C: Electricity and Magnetism"], alevel: "Math + Physics + Further Math，常见 A*A*A", ib: "Physics HL + Math AA HL，总分常见 40+" },
-      "化学": { apMin: 6, apScore: 4, apTarget: 5, core: ["Chemistry", "Calculus BC"], hard: ["Chemistry", "Physics C: Mechanics", "Calculus BC"], alevel: "Chemistry + Math + 一门理科，常见 A*AA–A*A*A", ib: "Chemistry HL + Math HL，总分常见 39+" },
-      "生物 / 生命科学": { apMin: 6, apScore: 4, apTarget: 5, core: ["Biology", "Chemistry", "Calculus AB"], hard: ["Biology", "Chemistry"], alevel: "Biology + Chemistry + Math，常见 A*AA–A*A*A", ib: "Biology HL + Chemistry HL，总分常见 39+" },
-      "医学预科": { apMin: 7, apScore: 4, apTarget: 5, core: ["Biology", "Chemistry", "Calculus BC"], hard: ["Biology", "Chemistry", "Physics 1: Algebra-Based"], alevel: "Chemistry + Biology + Math，常见 A*A*A", ib: "Chemistry HL + Biology HL，总分常见 40+" },
-      "工程综合": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Physics C: Mechanics"], hard: ["Calculus BC", "Physics C: Mechanics", "Chemistry"], alevel: "Math + Physics + 一门理科，常见 A*AA+", ib: "Math AA HL + Physics HL，总分常见 39+" },
-      "经济（定量）": { apMin: 5, apScore: 4, apTarget: 5, core: ["Calculus BC", "Statistics", "Macroeconomics"], hard: ["Calculus BC", "Statistics", "Microeconomics"], alevel: "Math + Economics，常见 A*AA–A*A*A", ib: "Math AA HL + Economics HL，总分常见 39+" },
-      "历史": { apMin: 5, apScore: 4, apTarget: 5, core: ["United States History", "World History: Modern", "English Literature and Composition"], hard: ["United States History", "European History", "English Literature and Composition"], alevel: "History + English，常见 AAA–A*AA", ib: "History HL + English HL，总分常见 38+" },
-      "英语 / 文学": { apMin: 5, apScore: 4, apTarget: 5, core: ["English Literature and Composition", "English Language and Composition"], hard: ["English Literature and Composition", "United States History"], alevel: "English Literature + 一门人文，常见 AAA–A*AA", ib: "English A HL，总分常见 38+" },
-      "政治 / PPE": { apMin: 5, apScore: 4, apTarget: 5, core: ["United States Government and Politics", "English Language and Composition", "Macroeconomics"], hard: ["United States Government and Politics", "United States History", "English Language and Composition"], alevel: "Politics/History + Math 或 Economics，常见 AAA+", ib: "History/Econ HL，总分常见 39+" },
-      "法律": { apMin: 5, apScore: 4, apTarget: 5, core: ["English Language and Composition", "United States Government and Politics", "United States History"], hard: ["English Literature and Composition", "United States History"], alevel: "英语 + 人文，常见 AAA–A*AA", ib: "English HL + 一门人文 HL，总分常见 38+" },
-      "哲学": { apMin: 4, apScore: 4, apTarget: 5, core: ["English Literature and Composition", "European History"], hard: ["English Literature and Composition", "European History"], alevel: "Philosophy 或 Religious Studies + 人文，常见 AAA", ib: "人文 HL，总分常见 38+" },
-      "传媒": { apMin: 4, apScore: 4, apTarget: 4, core: ["English Language and Composition", "English Literature and Composition"], hard: ["English Language and Composition", "United States History"], alevel: "English + 一门人文/传媒，常见 ABB–AAA", ib: "English HL，总分常见 36+" },
-      "国际关系": { apMin: 5, apScore: 4, apTarget: 5, core: ["World History: Modern", "Comparative Government and Politics", "English Language and Composition"], hard: ["World History: Modern", "Comparative Government and Politics"], alevel: "History + Politics/Language，常见 AAA", ib: "History HL + Language，总分常见 38+" },
-      "商科 / 金融": { apMin: 5, apScore: 4, apTarget: 5, core: ["Calculus AB", "Statistics", "Macroeconomics", "Microeconomics"], hard: ["Calculus BC", "Statistics", "Microeconomics"], alevel: "Math + Economics，常见 A*AA", ib: "Math HL + Economics HL，总分常见 38+" },
-      "心理": { apMin: 4, apScore: 4, apTarget: 4, core: ["Psychology", "Statistics", "Biology"], hard: ["Statistics", "Biology"], alevel: "Psychology + Biology/Math，常见 AAA–AAB", ib: "Psychology HL，总分常见 36+" },
-      "艺术 / 设计": { apMin: 4, apScore: 4, apTarget: 4, core: ["2-D Art and Design", "Drawing", "Art History"], hard: ["2-D Art and Design", "3-D Art and Design", "Drawing"], alevel: "Art & Design + 一门学术课，常见 ABB–AAA", ib: "Visual Arts HL，总分常见 36+" }
+      "计算机 / AI": { apMin: 6, apScore: 4, apTarget: 5, core: ["Computer Science A", "Calculus BC"], hard: ["Computer Science A", "Calculus BC", "Statistics", "Physics C: Mechanics"], alevel: "Math + Further Math + Physics，常见 A*A*A", ib: "Math AA HL + 一门理科 HL，总分常见 40+" },
+      "电子 / 电气工程": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Physics C: Mechanics"], hard: ["Physics C: Electricity and Magnetism", "Chemistry", "Computer Science A"], alevel: "Math + Physics + Further Math，常见 A*A*A", ib: "Math AA HL + Physics HL，总分常见 40+" },
+      "机械工程": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Physics C: Mechanics"], hard: ["Physics C: Electricity and Magnetism", "Chemistry", "Computer Science A"], alevel: "Math + Physics + 一门理科，常见 A*AA–A*A*A", ib: "Math AA HL + Physics HL，总分常见 39+" },
+      "数学": { apMin: 5, apScore: 4, apTarget: 5, core: ["Calculus BC", "Statistics"], hard: ["Physics C: Mechanics", "Computer Science A"], alevel: "Math + Further Math 几乎是标配，常见 A*A*A", ib: "Math AA HL，总分常见 40+" },
+      "物理": { apMin: 6, apScore: 4, apTarget: 5, core: ["Physics C: Mechanics", "Physics C: Electricity and Magnetism", "Calculus BC"], hard: ["Chemistry", "Statistics"], alevel: "Math + Physics + Further Math，常见 A*A*A", ib: "Physics HL + Math AA HL，总分常见 40+" },
+      "化学": { apMin: 6, apScore: 4, apTarget: 5, core: ["Chemistry", "Calculus BC"], hard: ["Biology", "Statistics", "Physics C: Mechanics"], alevel: "Chemistry + Math + 一门理科，常见 A*AA–A*A*A", ib: "Chemistry HL + Math HL，总分常见 39+" },
+      "生物 / 生命科学": { apMin: 6, apScore: 4, apTarget: 5, core: ["Biology", "Chemistry"], hard: ["Calculus BC", "Physics 1: Algebra-Based", "Statistics"], alevel: "Biology + Chemistry + Math，常见 A*AA–A*A*A", ib: "Biology HL + Chemistry HL，总分常见 39+" },
+      "医学预科": { apMin: 7, apScore: 4, apTarget: 5, core: ["Biology", "Chemistry"], hard: ["Calculus BC", "Physics 1: Algebra-Based", "Statistics", "Psychology"], alevel: "Chemistry + Biology + Math，常见 A*A*A", ib: "Chemistry HL + Biology HL，总分常见 40+" },
+      "工程综合": { apMin: 6, apScore: 4, apTarget: 5, core: ["Calculus BC", "Physics C: Mechanics"], hard: ["Physics C: Electricity and Magnetism", "Chemistry", "Computer Science A"], alevel: "Math + Physics + 一门理科，常见 A*AA+", ib: "Math AA HL + Physics HL，总分常见 39+" },
+      "经济（定量）": { apMin: 5, apScore: 4, apTarget: 5, core: ["Calculus BC", "Microeconomics", "Macroeconomics"], hard: ["Statistics", "United States Government and Politics"], alevel: "Math + Economics，常见 A*AA–A*A*A", ib: "Math AA HL + Economics HL，总分常见 39+" },
+      "历史": { apMin: 5, apScore: 4, apTarget: 5, core: ["English Literature and Composition", "English Language and Composition", "United States History"], hard: ["World History: Modern", "European History"], alevel: "History + English，常见 AAA–A*AA", ib: "History HL + English HL，总分常见 38+" },
+      "英语 / 文学": { apMin: 5, apScore: 4, apTarget: 5, core: ["English Literature and Composition", "English Language and Composition"], hard: ["United States History", "World History: Modern"], alevel: "English Literature + 一门人文，常见 AAA–A*AA", ib: "English A HL，总分常见 38+" },
+      "政治 / PPE": { apMin: 5, apScore: 4, apTarget: 5, core: ["United States Government and Politics", "United States History", "English Language and Composition"], hard: ["Comparative Government and Politics", "World History: Modern"], alevel: "Politics/History + Math 或 Economics，常见 AAA+", ib: "History/Econ HL，总分常见 39+" },
+      "法律": { apMin: 5, apScore: 4, apTarget: 5, core: ["United States Government and Politics", "United States History", "English Language and Composition"], hard: ["Comparative Government and Politics", "World History: Modern"], alevel: "英语 + 人文，常见 AAA–A*AA", ib: "English HL + 一门人文 HL，总分常见 38+" },
+      "哲学": { apMin: 4, apScore: 4, apTarget: 5, core: ["English Literature and Composition", "European History"], hard: ["English Language and Composition", "United States History"], alevel: "Philosophy 或 Religious Studies + 人文，常见 AAA", ib: "人文 HL，总分常见 38+" },
+      "传媒": { apMin: 4, apScore: 4, apTarget: 4, core: ["English Language and Composition", "English Literature and Composition"], hard: ["United States History", "Psychology"], alevel: "English + 一门人文/传媒，常见 ABB–AAA", ib: "English HL，总分常见 36+" },
+      "国际关系": { apMin: 5, apScore: 4, apTarget: 5, core: ["United States Government and Politics", "United States History", "English Language and Composition"], hard: ["Comparative Government and Politics", "World History: Modern"], alevel: "History + Politics/Language，常见 AAA", ib: "History HL + Language，总分常见 38+" },
+      "商科 / 金融": { apMin: 5, apScore: 4, apTarget: 5, core: ["Calculus BC", "Microeconomics", "Macroeconomics"], hard: ["Statistics", "United States Government and Politics"], alevel: "Math + Economics，常见 A*AA", ib: "Math HL + Economics HL，总分常见 38+" },
+      "心理": { apMin: 4, apScore: 4, apTarget: 4, core: ["Psychology", "Statistics"], hard: ["Biology", "English Language and Composition"], alevel: "Psychology + Biology/Math，常见 AAA–AAB", ib: "Psychology HL，总分常见 36+" },
+      "艺术 / 设计": { apMin: 4, apScore: 4, apTarget: 4, core: ["2-D Art and Design", "Drawing", "Art History"], hard: ["3-D Art and Design", "English Literature and Composition"], alevel: "Art & Design + 一门学术课，常见 ABB–AAA", ib: "Visual Arts HL，总分常见 36+" }
     };
     let pickedAP = {};
     let customAPs = [];
@@ -615,18 +661,22 @@
       { name: "IChO", aliases: ["icho", "国际化学奥林匹克", "化学奥赛"] },
       { name: "IBO", aliases: ["ibo", "国际生物奥林匹克", "生物奥赛"] },
       { name: "IOI", aliases: ["ioi", "信息学奥赛", "noi"] },
+      { name: "IOAI", aliases: ["ioai", "国际人工智能奥林匹克", "ai olympiad"] },
       { name: "USACO", aliases: ["usaco"] },
-      { name: "ISEF", aliases: ["isef", "intel isef", "再生赛"] },
-      { name: "AMC/AIME", aliases: ["amc", "aime", "amc12"] },
-      { name: "机器人", aliases: ["robotics", "frc", "vex", "机器人"] },
-      { name: "辩论", aliases: ["debate", "wsc", "辩论", "模联", "mun"] },
-      { name: "论文 / 写作", aliases: ["essay", "writing", "论文", "写作"] },
+      { name: "ISEF", aliases: ["isef", "intel isef", "再生赛", "regeneron"] },
+      { name: "STS", aliases: ["sts", "regeneron sts"] },
+      { name: "AMC/AIME", aliases: ["amc", "aime", "amc12", "usamo"] },
+      { name: "Kaggle", aliases: ["kaggle", "grandmaster"] },
+      { name: "机器人", aliases: ["robotics", "frc", "vex", "igem", "机器人"] },
+      { name: "辩论", aliases: ["debate", "wsc", "辩论", "模联", "mun", "nsda"] },
+      { name: "论文 / 写作", aliases: ["essay", "writing", "论文", "写作", "john locke", "johnlocke", "scholastic"] },
+      { name: "英国学科赛", aliases: ["bmo", "bpho", "ukcho", "epq"] },
       { name: "经济竞赛", aliases: ["economics", "nec", "ieo", "经济"] }
     ];
     const ACT_THEMES = [
       { key: "research", words: ["research", "lab", "paper", "科研", "研究", "实验室", "论文"] },
       { key: "engineering", words: ["engineering", "robotics", "hands-on", "工程", "机器人", "动手", "项目"] },
-      { key: "cs", words: ["ai", "cs", "computing", "coding", "计算机", "编程", "人工智能"] },
+      { key: "cs", words: ["ai", "cs", "computing", "coding", "kaggle", "usaco", "ioai", "计算机", "编程", "人工智能"] },
       { key: "mathsci", words: ["mathematics", "physics", "science", "数学", "物理", "科学"] },
       { key: "leadership", words: ["leadership", "lead", "领导", "社长", "主席", "队长"] },
       { key: "service", words: ["service", "volunteer", "公益", "志愿", "社区"] },
@@ -640,10 +690,12 @@
     let currentRegion = "美国";
     let currentSchool = schools[0];
     let listFilter = "";
-    let currSys = "IB";
+    let currSys = "AP";
     let langSys = "TOEFL";
     let track = "理科";
     let currentMajor = MAJORS[0];
+    let lastModule = "";
+    let userNation = "";
 
     const views = {
       home: document.getElementById("viewHome"),
@@ -683,14 +735,18 @@
       return { extraCount: 0, forceScore: 4, label: "竞争档" };
     }
 
+    function sysSchoolRaw() {
+      const raw = currSys === "IB" ? currentSchool.ib : currSys === "AP" ? currentSchool.ap : currentSchool.alevel;
+      if (raw && String(raw).trim()) return "该校原文：" + raw;
+      return "该校没公开统一的 " + currSys + " 区间。尺子用「这所学校的竞争档 × 这个专业」来评估，三个体系都能对照。";
+    }
+
     function getMajorReq() {
       const base = MAJOR_REQ[currentMajor && currentMajor.name] || { apMin: 5, apScore: 4, apTarget: 5, core: [], hard: [], alevel: "按专业课", ib: "按专业 HL" };
       const bump = schoolSelectivityBump();
       let apMin = base.apMin + bump.extraCount;
       let apScore = Math.max(base.apScore, bump.forceScore);
-      // 非美本申请，AP 不是主路径，最低门数少算 2 门，但不低于 3
-      if (currentSchool && currentSchool.segment !== "美国") apMin = Math.max(3, apMin - 2);
-      if (currentSchool && currentSchool.segment === "美国" && currentSchool.qs <= 15) apScore = 5;
+      if (currentSchool && currentSchool.qs <= 15) apScore = 5;
       return {
         name: currentMajor ? currentMajor.name : "",
         apMin, apScore, apTarget: base.apTarget || 5,
@@ -702,6 +758,22 @@
         alMin: 3,
         ibHlMin: 3
       };
+    }
+
+    function showDeny(msg) {
+      const el = document.getElementById("denyToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showDeny._t);
+      showDeny._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+    function schoolBlockReason(school) {
+      if (!userNation) return "请先填写国籍";
+      const loc = school.countryZh;
+      if (userNation === "中国大陆" && (loc === "中国内地" || loc === "中国台湾")) {
+        return "你的国籍不可申请该校";
+      }
+      return "";
     }
 
     /* ---------- 从文字里抽区间 ---------- */
@@ -793,37 +865,55 @@
           hint: "申这个专业建议最少 " + low + " 门。该校原文：" + req.alevel
         };
       }
+      const picked = pickedCountNow();
       const low = req.apMin;
       return {
-        min: 0, max: 12, step: 1, low: low, high: Math.min(12, low + 3), gapUnit: " 门",
+        min: 0, max: Math.max(12, picked), step: 1, low: low, high: Math.min(12, low + 3), gapUnit: " 门",
         label: (v) => v + " 门",
-        hint: "申「" + req.name + "」：最少建议 " + low + " 门 AP。绿段从最低门数往上。"
+        hint: "勾一门课，门数 +1；取消勾选会 -1。也可以自己拖这把尺。"
       };
+    }
+
+    function qsCompeteBandIB() {
+      const qs = Number(currentSchool && currentSchool.qs) || 50;
+      if (qs <= 15) return { low: 40, high: 45, kind: "compete" };
+      if (qs <= 30) return { low: 38, high: 42, kind: "compete" };
+      return { low: 36, high: 40, kind: "compete" };
+    }
+    function qsCompeteBandAL() {
+      const qs = Number(currentSchool && currentSchool.qs) || 50;
+      if (qs <= 15) return { low: 8, high: 9, kind: "compete" };
+      if (qs <= 30) return { low: 7, high: 8, kind: "compete" };
+      return { low: 6, high: 7, kind: "compete" };
     }
 
     function currScoreSpec(s) {
       const req = getMajorReq();
       if (currSys === "IB") {
-        const b = (s.ibLow != null) ? { low: s.ibLow, high: s.ibHigh } : parseBand(s.ib, 24, 45);
+        const b = (s.ibLow != null && s.ibHigh != null)
+          ? { low: s.ibLow, high: s.ibHigh, kind: "school" }
+          : (parseBand(s.ib, 24, 45) || parseBand(req.ib, 24, 45) || qsCompeteBandIB());
+        const src = b.kind === "compete" ? "学校没写 IB 区间，用专业竞争带。" : (b.kind === "school" || (s.ib && String(s.ib).trim()) ? "对照该校公开文字。" : "对照专业常见总分。");
         return {
-          min: 24, max: 45, step: 1, low: b && b.low, high: b && b.high, gapUnit: " 分",
+          min: 24, max: 45, step: 1, low: b.low, high: b.high, gapUnit: " 分",
           label: (v) => v + " 分",
-          hint: "IB 总分。该专业建议：" + req.ib
+          hint: src + " 该专业建议：" + req.ib
         };
       }
       if (currSys === "A-Level") {
-        const b = parseALevel(s.alevel);
+        const b = parseALevel(s.alevel) || parseALevel(req.alevel) || qsCompeteBandAL();
+        const src = parseALevel(s.alevel) ? "对照该校公开文字。" : "学校没写 A-Level 组合，用专业竞争带。";
         return {
           min: 0, max: ALEVEL.length - 1, step: 1,
-          low: b && b.low, high: b && b.high, gapUnit: " 档",
+          low: b.low, high: b.high, gapUnit: " 档",
           label: (v) => ALEVEL[Math.round(v)] || "",
-          hint: "成绩组合。该专业建议：" + req.alevel
+          hint: src + " 该专业建议：" + req.alevel
         };
       }
       return {
         min: 1, max: 5, step: 1, low: req.apScore, high: 5, gapUnit: " 分",
         label: (v) => v + " 分",
-        hint: "核心 AP 建议至少 " + req.apScore + " 分，冲 " + req.apTarget + " 分。"
+        hint: "AP 分数请用自填：几个 5、几个 4。"
       };
     }
 
@@ -850,10 +940,12 @@
       }
       if (currSys === "AP") {
         const count = currCountSpec(s);
+        const picked = pickedCountNow();
+        const maxN = Math.max(picked || 12, count.high);
         return {
-          min: 0, max: 12, step: 1, low: Math.min(3, count.low), high: Math.min(count.high, 8), gapUnit: " 门",
+          min: 0, max: maxN, step: 1, low: Math.min(3, count.low), high: Math.min(count.high, picked || 8), gapUnit: " 门",
           label: (v) => v + " 门 5 分",
-          hint: "这是「拿了 5 分的 AP 有几门」，和上面总门数分开看。"
+          hint: picked ? ("最多按你勾的 " + picked + " 门算 5 分。和总门数分开看。") : "这是「拿了 5 分的 AP 有几门」，和上面总门数分开看。"
         };
       }
       if (currSys === "A-Level") {
@@ -899,12 +991,35 @@
       document.getElementById(id + "-max").textContent = spec.label(spec.max);
       document.getElementById(id + "-hint").textContent = spec.hint || "";
       const readyKey = [id, id.indexOf("curr") === 0 ? currSys : "", id === "lang" ? langSys : "", spec.min, spec.max, spec.low, spec.high].join(":");
-      if (slider.dataset.ready !== readyKey) {
-        if (spec.low != null) slider.value = spec.low + (spec.high - spec.low) / 2;
-        else slider.value = (Number(spec.min) + Number(spec.max)) / 2;
+      if (id === "currCount" && currSys === "AP") {
+        const nPick = pickedCountNow();
+        slider.min = 0;
+        slider.max = Math.max(12, nPick, Number(slider.value) || 0);
+        slider.disabled = false;
+        slider.style.pointerEvents = "";
+        if (slider.dataset.apCountInited !== "1") {
+          slider.value = String(nPick);
+          slider.dataset.apCountInited = "1";
+        } else {
+          slider.value = String(Math.min(Number(slider.max), Math.max(0, Number(slider.value))));
+        }
         slider.dataset.ready = readyKey;
+      } else {
+        slider.style.pointerEvents = "";
+        slider.disabled = false;
+        slider.style.pointerEvents = "";
+        slider.disabled = false;
+        if (slider.dataset.ready !== readyKey) {
+          if (spec.low != null) slider.value = spec.low + (spec.high - spec.low) / 2;
+          else slider.value = (Number(spec.min) + Number(spec.max)) / 2;
+          slider.dataset.ready = readyKey;
+        }
       }
-      const val = Number(slider.value);
+      let val = Number(slider.value);
+      if (id === "currSub" && currSys === "AP") {
+        const cap = Number(document.getElementById("currCount-slider").value) || 0;
+        if (cap > 0 && val > cap) { slider.value = cap; val = cap; }
+      }
       document.getElementById(id + "-chip").textContent = spec.label(val);
       document.getElementById(id + "-you").style.left = toPercent(val, spec.min, spec.max) + "%";
       const hl = document.getElementById(id + "-hl");
@@ -926,7 +1041,7 @@
       const right = toPercent(spec.high, spec.min, spec.max);
       hl.style.left = left + "%";
       hl.style.width = Math.max(2, right - left) + "%";
-      tag.textContent = spec.label(spec.low) + "–" + spec.label(spec.high);
+      tag.textContent = spec.tagText || (spec.label(spec.low) + "–" + spec.label(spec.high));
       tag.style.left = (left + right) / 2 + "%";
       const r = judge(val, spec.low, spec.high);
       const gapText = r.gap + (spec.gapUnit || "");
@@ -947,14 +1062,40 @@
       document.getElementById(id + "-slider").addEventListener("input", () => paintRuler(id, specFn()));
     }
 
+    function renderNation() {
+      const box = document.getElementById("nationChips");
+      box.innerHTML = "";
+      IDENTITIES.forEach((name) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (name === userNation ? " active" : "");
+        b.textContent = name;
+        b.onclick = () => {
+          userNation = name;
+          renderNation();
+        };
+        box.appendChild(b);
+      });
+      document.getElementById("nationHint").textContent = userNation
+        ? ("当前身份：" + userNation + "。下面选地区，再点学校。")
+        : "还没选国籍。";
+    }
     function renderHome() {
+      renderNation();
       const grid = document.getElementById("regionGrid");
       grid.innerHTML = "";
       REGIONS.forEach((r) => {
         const btn = document.createElement("button");
         btn.className = "region-card";
         btn.innerHTML = `<span class="emoji">${r.emoji}</span><h2>${r.title}</h2><p>${countIn(r.key)} 所 · ${r.desc}</p>`;
-        btn.onclick = () => openList(r.key);
+        btn.onclick = () => {
+          if (!userNation) {
+            showDeny("请先填写国籍");
+            return;
+          }
+          grid.querySelectorAll(".region-card").forEach((x) => x.classList.remove("active"));
+          btn.classList.add("active");
+          openList(r.key);
+        };
         grid.appendChild(btn);
       });
     }
@@ -963,6 +1104,7 @@
       document.getElementById("searchBox").value = "";
       listFilter = "";
       document.getElementById("listTitle").textContent = regionTitle(key);
+      document.getElementById("listLead").textContent = "当前身份：" + userNation + "。灰色学校点了会提示不可申请。";
       renderList();
       showView("list");
     }
@@ -974,10 +1116,20 @@
       box.innerHTML = "";
       list.forEach((s) => {
         const btn = document.createElement("button");
-        btn.className = "school-item";
+        const blocked = schoolBlockReason(s);
+        btn.className = "school-item" + (blocked ? " blocked" : "");
         const place = s.segment === "其他" ? s.countryZh + " · " : "";
-        btn.innerHTML = `<div class="qs-badge">${s.qs}</div><div><h3>${s.nameZh}</h3><p>${place}${s.nameEn}</p></div>`;
-        btn.onclick = () => openHub(s.id);
+        btn.innerHTML = `<div class="qs-badge">${s.qs}</div><div><h3>${s.nameZh}</h3><p>${place}${s.nameEn}${blocked ? " · 此身份不可申" : ""}</p></div>`;
+        btn.onclick = () => {
+          const why = schoolBlockReason(s);
+          if (why) {
+            showDeny(why);
+            return;
+          }
+          box.querySelectorAll(".school-item").forEach((x) => x.classList.remove("active"));
+          btn.classList.add("active");
+          openHub(s.id);
+        };
         box.appendChild(btn);
       });
     }
@@ -1018,10 +1170,16 @@
     function openHub(id) {
       currentSchool = schools[id];
       if (!currentSchool) return;
+      const why = schoolBlockReason(currentSchool);
+      if (why) {
+        showDeny(why);
+        return;
+      }
       currentRegion = currentSchool.segment;
       document.getElementById("hubTitle").innerHTML = `目标校 <span>${escapeHtml(currentSchool.nameZh)}</span> · QS ${currentSchool.qs}`;
       document.getElementById("hubEn").textContent = currentSchool.nameEn;
       fillFacts(currentSchool);
+      document.querySelectorAll(".module-card").forEach((x) => x.classList.toggle("active", x.dataset.mod === lastModule));
       showView("hub");
     }
 
@@ -1031,7 +1189,10 @@
         const b = document.createElement("button");
         b.className = "chip" + (name === current ? " active" : "");
         b.textContent = name;
-        b.onclick = () => onPick(name);
+        b.onclick = () => {
+          box.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x === b));
+          onPick(name);
+        };
         box.appendChild(b);
       });
     }
@@ -1047,7 +1208,7 @@
       const el = document.getElementById("reqBanner");
       if (currSys === "AP") {
         el.innerHTML = `<b>先看最低线（${req.bump}）</b><br>
-          申「${escapeHtml(req.name)}」去 ${escapeHtml(school)}：建议最少 <b>${req.apMin} 门 AP</b>，核心课达到 <b>${req.apScore} 分</b>（冲 ${req.apTarget} 分）。<br>
+          申「${escapeHtml(req.name)}」去 ${escapeHtml(school)}：最少 <b>${req.apMin} 门</b>。分数看 <b>5 分门数</b>。必选：${req.core.join("、") || "按专业"}。<br>
           核心课：${req.core.length ? req.core.join("、") : "按学校课程尽量选满"}。金色边的是核心课。`;
       } else if (currSys === "A-Level") {
         el.innerHTML = `<b>先看最低线</b><br>申「${escapeHtml(req.name)}」去 ${escapeHtml(school)}：建议最少 <b>${req.alMin} 门 A-Level</b>。<br>${escapeHtml(req.alevel)}<br>核心课：${(req.alCore || []).join("、") || "按专业选"}`;
@@ -1076,11 +1237,30 @@
       return cat.courses.filter((c) => !!cat.picked[c.name]).length + cat.custom.length;
     }
 
+    function updateApCountDisplay() {
+      const el = document.getElementById("apCountNow");
+      if (!el) return;
+      const show = currSys === "AP";
+      el.classList.toggle("hidden", !show);
+      if (show) {
+        const slider = document.getElementById("currCount-slider");
+        const n = slider ? Number(slider.value) : pickedCountNow();
+        el.textContent = "现在 " + n + " 门";
+      }
+    }
+
     function syncCourseCountSlider() {
       const n = pickedCountNow();
       const slider = document.getElementById("currCount-slider");
-      if (!slider) return;
-      if (n > 0) { slider.value = n; delete slider.dataset.ready; }
+      if (slider) {
+        slider.max = Math.max(12, n, Number(slider.value) || 0);
+        slider.min = 0;
+        slider.value = n;
+        slider.style.pointerEvents = "";
+        slider.disabled = false;
+        slider.dataset.apCountInited = "1";
+      }
+      updateApCountDisplay();
     }
 
     function addCustomCourses(raw) {
@@ -1175,7 +1355,15 @@
             extra = lv ? " · " + lv : "";
           }
           b.className = "ap-course" + (isCore ? " core" : "") + (on ? " picked" : "");
-          b.textContent = c.name + (isCore ? " · 核心" : "") + extra + (c.hard >= 3 ? " · 难" : c.hard <= 1 ? " · 易" : "");
+          let mark = "";
+          if (currSys === "AP") {
+            if (c.hard >= 3) mark = " · 难";
+            else if (c.hard <= 1) mark = " · 易";
+            if (c.trap) mark += " · " + c.trap;
+          } else {
+            mark = c.hard >= 3 ? " · 难" : c.hard <= 1 ? " · 易" : "";
+          }
+          b.textContent = c.name + (isCore ? " · 核心" : "") + extra + mark;
           b.onclick = () => {
             if (currSys === "IB") {
               const now = pickedIB[c.name];
@@ -1183,7 +1371,8 @@
               else if (now === "SL") pickedIB[c.name] = "HL";
               else delete pickedIB[c.name];
             } else {
-              cat.picked[c.name] = !cat.picked[c.name];
+              if (cat.picked[c.name]) delete cat.picked[c.name];
+              else cat.picked[c.name] = true;
             }
             syncCourseCountSlider();
             renderCoursePick();
@@ -1196,7 +1385,20 @@
       if (sum) sum.textContent = pickedSummaryText();
     }
 
-    function renderAPCourses() { renderCoursePick(); }
+    function renderApDifficulty() {
+      const wrap = document.getElementById("apDiffWrap");
+      if (!wrap) return;
+      const show = currSys === "AP";
+      wrap.classList.toggle("hidden", !show);
+      if (!show) return;
+      const diff = evalCourseDifficulty(getMajorReq());
+      const box = document.getElementById("apDiffVerdict");
+      box.className = "verdict " + (diff.level || "none");
+      const icons = { high: "🏆", mid: "🎯", low: "📉", none: "📋" };
+      box.querySelector(".verdict-icon").textContent = icons[diff.level] || "📋";
+      document.getElementById("apDiffTitle").textContent = diff.title;
+      document.getElementById("apDiffDesc").textContent = diff.desc;
+    }
     function renderCustomAPs() { renderCustomCourses(); }
 
     function evalCourseDifficulty(req) {
@@ -1223,43 +1425,58 @@
         return { level: "low", title: "选课还不够对口", desc: "建议 HL：" + (req.ibCore || []).join("、") + "。" + extra };
       }
       const picked = AP_COURSES.filter((c) => pickedAP[c.name]);
-      if (!picked.length && !customAPs.length) return { level: "none", title: "还没勾选课", desc: "先勾官方 AP，或在「其他」里自己写。" };
+      if (!picked.length && !customAPs.length) return { level: "none", title: "还没勾选课", desc: "先勾官方 AP。金色边是这个专业的必选。" };
       const coreHit = req.core.filter((n) => pickedAP[n]);
+      const missing = req.core.filter((n) => !pickedAP[n]);
       const hardHit = picked.filter((c) => req.hard.indexOf(c.name) !== -1 || c.hard >= 3);
-      const easyHit = picked.filter((c) => c.hard <= 1);
+      const waterHit = picked.filter((c) => c.water || c.hard <= 1);
       const extra = extraNote(customAPs);
-      if (!picked.length && customAPs.length) return { level: "mid", title: "门数已计入自填课", desc: "官方列表没勾。无法自动评选课难度。" + extra };
-      if (coreHit.length >= Math.min(2, req.core.length) && hardHit.length >= 2) return { level: "high", title: "选课难度够、也对口", desc: "核心课点到了：" + coreHit.join("、") + "。" + extra };
-      if (coreHit.length >= 1 && hardHit.length >= 1) return { level: "mid", title: "对口，但还可以更硬", desc: "已有核心课 " + coreHit.join("、") + "。还缺：" + req.core.filter((n) => !pickedAP[n]).join("、") + "。" + extra };
-      if (hardHit.length >= 2 && coreHit.length === 0) return { level: "mid", title: "课很难，但对口不够", desc: "建议补：" + req.core.join("、") + "。" + extra };
-      if (picked.length && easyHit.length >= Math.max(1, picked.length - 1)) return { level: "low", title: "选课偏易", desc: "请补核心硬课。" + extra };
-      return { level: "low", title: "选课还不够硬", desc: "建议补：" + req.core.join("、") + "。" + extra };
+      const must = "必选：" + (req.core.join("、") || "按专业") + "。";
+      if (!picked.length && customAPs.length) return { level: "mid", title: "门数已计入自填课", desc: "官方列表没勾，难度需你自己判断。" + extra };
+      if (waterHit.length >= 2 && coreHit.length < Math.min(2, req.core.length || 1)) {
+        return { level: "low", title: "有点像水课凑数", desc: "心理/人文地理/母语中文这类过线容易，但不能代替专业主线。" + must + extra };
+      }
+      if (coreHit.length >= Math.min(2, req.core.length || 1) && hardHit.length >= 2) {
+        return { level: "high", title: "选课对口，难度也够", desc: "必选点到了：" + coreHit.join("、") + "。" + extra };
+      }
+      if (coreHit.length >= 1 && hardHit.length >= 1) {
+        return { level: "mid", title: "对口了一部分", desc: "已有：" + coreHit.join("、") + "。还缺必选：" + missing.join("、") + "。" + extra };
+      }
+      if (hardHit.length >= 2 && coreHit.length === 0) return { level: "mid", title: "课很难，但对口不够", desc: must + extra };
+      return { level: "low", title: "选课还不够硬", desc: must + extra };
     }
 
     function updateCurrTogether() {
       const req = getMajorReq();
       updateReqBanner();
-      const n = Number(document.getElementById("currCount-slider").value);
-      const score = Number(document.getElementById("currScore-slider").value);
+      const nSlider = Number(document.getElementById("currCount-slider").value);
       const evalEl = document.getElementById("currEval");
       let countOk, scoreOk, countText, scoreText;
       if (currSys === "AP") {
+        const n = nSlider;
+        const fives = Number(document.getElementById("currSub-slider").value);
+        const fiveSpec = currSubSpec(currentSchool);
+        const sLv = rulerLevel(fiveSpec, "currSub");
         countOk = n >= req.apMin;
-        scoreOk = score >= req.apScore;
-        countText = countOk ? "门数达标（" + n + " ≥ " + req.apMin + "）" : "门数不够（现在 " + n + " 门，最少 " + req.apMin + " 门）";
-        scoreText = scoreOk ? "分数达标（核心约 " + score + " 分 ≥ " + req.apScore + "）" : "分数不够（现在约 " + score + " 分，核心建议 " + req.apScore + " 分）";
+        scoreOk = sLv === "mid" || sLv === "high";
+        countText = countOk ? "门数够（" + n + "/" + req.apMin + "）" : "门数不够（" + n + "/" + req.apMin + "）";
+        scoreText = scoreOk
+          ? "5 分门数够（现在 " + fives + " 门 5 分）"
+          : "5 分门数还不够（现在 " + fives + " 门，建议至少 " + fiveSpec.low + " 门 5 分）";
       } else if (currSys === "A-Level") {
+        const n = nSlider;
         countOk = n >= req.alMin;
         const sLv = rulerLevel(currScoreSpec(currentSchool), "currScore");
         scoreOk = sLv === "mid" || sLv === "high";
         countText = countOk ? "门数达标（" + n + " ≥ " + req.alMin + " 门）" : "门数不够（现在 " + n + " 门，最少 " + req.alMin + " 门）";
-        scoreText = scoreOk ? "成绩组合够得着该校公开带" : "成绩组合还偏低，对照尺子绿段";
+        scoreText = scoreOk ? "成绩组合够得着竞争带" : "成绩组合还偏低，对照尺子绿段";
       } else {
+        const n = nSlider;
         countOk = n >= req.ibHlMin;
         const sLv = rulerLevel(currScoreSpec(currentSchool), "currScore");
         scoreOk = sLv === "mid" || sLv === "high";
         countText = countOk ? "HL 门数达标（" + n + " ≥ " + req.ibHlMin + "）" : "HL 不够（现在 " + n + " 门 HL，最少 " + req.ibHlMin + "）";
-        scoreText = scoreOk ? "IB 总分够得着该校公开带" : "IB 总分还偏低，对照尺子绿段";
+        scoreText = scoreOk ? "IB 总分够得着竞争带" : "IB 总分还偏低，对照尺子绿段";
       }
       const diff = evalCourseDifficulty(req);
       let overall = "low", title = "还没达标", icon = "📉";
@@ -1305,16 +1522,16 @@
 
     function openTests() {
       document.getElementById("testsSchool").textContent = currentSchool.nameZh;
-      if (currentSchool.segment === "美国") currSys = "AP";
-      else if (currentSchool.segment === "英国") currSys = "A-Level";
-      else if (currentSchool.segment === "香港") currSys = "IB";
       setChips(document.getElementById("currChips"), ["AP", "A-Level", "IB"], currSys, (n) => {
         currSys = n;
         const search = document.getElementById("courseSearch");
         if (search) search.value = "";
         ["currCount", "currScore", "currSub"].forEach((id) => {
           const el = document.getElementById(id + "-slider");
-          if (el) delete el.dataset.ready;
+          if (el) {
+            delete el.dataset.ready;
+            if (id === "currCount") delete el.dataset.apCountInited;
+          }
         });
         refreshTests();
       });
@@ -1332,17 +1549,21 @@
     }
     function refreshTests(rebuildPick) {
       const titles = {
-        AP: { count: "④ 对照门数（有没有到最低门数）", score: "⑤ 对照分数（核心课够不够分）", sub: "AP 5 分门数" },
+        AP: { count: "④ 对照门数", score: "⑤ AP 选科难度", sub: "⑥ 5 分门数" },
         "A-Level": { count: "④ 对照门数（几门课）", score: "⑤ 对照分数（成绩组合）", sub: "A-Level 单科成绩" },
         IB: { count: "④ 对照 HL 门数", score: "⑤ 对照 IB 总分", sub: "IB 单科分数（1–7）" }
       };
       document.getElementById("currCountTitle").textContent = titles[currSys].count;
       document.getElementById("currScoreTitle").textContent = titles[currSys].score;
       document.getElementById("currSubTitle").textContent = titles[currSys].sub;
+      const isAP = currSys === "AP";
+      document.getElementById("currCountWrap").classList.remove("hidden");
+      document.getElementById("currScoreCard").classList.remove("hidden");
+      document.getElementById("currScore").classList.toggle("hidden", isAP);
       document.getElementById("currSubWrap").classList.remove("hidden");
       document.getElementById("apPickWrap").classList.remove("hidden");
       const pickMeta = {
-        AP: { title: "③ 勾你的 AP 课", hint: "金色边 = 核心课。列表没有的写在「其他」。", ph: "例如：Multivariable Calculus, 学校荣誉物理" },
+        AP: { title: "③ 勾你的 AP 课", hint: "金色边 = 这个专业必选。难/易按 2025 年 5 分率。微积分 BC、CSA 的 5 分率会虚高。", ph: "例如：Multivariable Calculus, 学校荣誉物理" },
         "A-Level": { title: "③ 勾你的 A-Level 课", hint: "金色边 = 这个专业的核心课。一般 3 门，有人考 4 门。", ph: "例如：Further Maths, 学校 EPQ" },
         IB: { title: "③ 勾你的 IB 课", hint: "点一下 = SL，再点 = HL，再点取消。金色边建议 HL。", ph: "例如：Chinese A Literature HL" }
       };
@@ -1355,14 +1576,16 @@
       }
       const sum = document.getElementById("pickedSummary");
       if (sum) sum.textContent = pickedSummaryText();
-      document.getElementById("currRaw").textContent = "该校原文：" + textOrDash(currSys === "IB" ? currentSchool.ib : currSys === "AP" ? currentSchool.ap : currentSchool.alevel);
+      document.getElementById("currRaw").textContent = sysSchoolRaw();
       document.getElementById("langRaw").textContent = "该校原文：" + textOrDash(langSys === "TOEFL" ? currentSchool.toefl : currentSchool.ielts);
       document.querySelectorAll("[data-test-track]").forEach((x) => x.classList.toggle("active", x.dataset.testTrack === track));
       paintRuler("sat", satSpec(currentSchool));
       paintRuler("currCount", currCountSpec(currentSchool));
-      paintRuler("currScore", currScoreSpec(currentSchool));
+      if (!isAP) paintRuler("currScore", currScoreSpec(currentSchool));
       paintRuler("currSub", currSubSpec(currentSchool));
       paintRuler("lang", langSpec(currentSchool));
+      updateApCountDisplay();
+      renderApDifficulty();
       updateCurrTogether();
     }
 
@@ -1493,6 +1716,8 @@
     document.getElementById("backHub3").onclick = () => showView("hub");
     document.querySelectorAll(".module-card").forEach((b) => {
       b.onclick = () => {
+        lastModule = b.dataset.mod;
+        document.querySelectorAll(".module-card").forEach((x) => x.classList.toggle("active", x === b));
         if (b.dataset.mod === "tests") openTests();
         if (b.dataset.mod === "comps") openComps();
         if (b.dataset.mod === "acts") openActs();
