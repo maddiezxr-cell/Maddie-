@@ -139,6 +139,24 @@
       background: linear-gradient(90deg, rgba(61,255,160,0.25), rgba(61,255,160,0.55));
       border: 1px solid var(--green); border-radius: 999px; box-sizing: border-box;
     }
+    .diff-track {
+      display: flex; height: 22px; border-radius: 999px; overflow: hidden;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.4);
+    }
+    .diff-seg {
+      flex: 1; display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    .diff-seg.easy { background: rgba(61, 255, 160, 0.22); color: var(--green); }
+    .diff-seg.mid { background: rgba(108, 182, 255, 0.28); color: var(--blue); }
+    .diff-seg.hard { background: rgba(255, 107, 122, 0.28); color: var(--red); }
+    .diff-track .diff-seg.active {
+      box-shadow: inset 0 0 0 2px var(--gold);
+      filter: brightness(1.25);
+    }
+    .score-chip.diff-easy { color: var(--green); background: rgba(61, 255, 160, 0.12); }
+    .score-chip.diff-mid { color: var(--blue); background: rgba(108, 182, 255, 0.14); }
+    .score-chip.diff-hard { color: var(--red); background: rgba(255, 107, 122, 0.14); }
     .range-tag {
       position: absolute; top: 28px; transform: translateX(-50%);
       font-size: 12px; color: var(--green); white-space: nowrap; font-weight: 600;
@@ -346,7 +364,7 @@
           <p class="target-line" id="currScoreTitle">⑤ 对照分数</p>
           <div id="currScore"></div>
           <div id="apDiffWrap" class="hidden">
-            <p class="hint">按你勾的课看：有没有核心课、难不难。勾课会马上更新。</p>
+            <p class="hint">按你勾的课看：有没有核心课、难不难。勾课会马上更新；也可拖上面的「易 / 中 / 难」尺。</p>
             <div class="verdict none" id="apDiffVerdict">
               <div class="verdict-icon">📋</div>
               <div>
@@ -887,6 +905,21 @@
       return { low: 6, high: 7, kind: "compete" };
     }
 
+    function diffLevelToVal(level) {
+      if (level === "high") return 3;
+      if (level === "mid") return 2;
+      return 1;
+    }
+    function currDiffSpec() {
+      return {
+        min: 1, max: 3, step: 1,
+        low: 2, high: 3,
+        gapUnit: "",
+        mode: "difficulty",
+        label: (v) => ({ 1: "易", 2: "中", 3: "难" }[Math.round(Number(v))] || "中"),
+        hint: "左易 → 右难。勾课会自动估一档，也可自己拖；黄色「你在这」和底下图标会跟着变。"
+      };
+    }
     function currScoreSpec(s) {
       const req = getMajorReq();
       if (currSys === "IB") {
@@ -986,11 +1019,12 @@
 
     function paintRuler(id, spec) {
       const slider = document.getElementById(id + "-slider");
+      const track = document.querySelector("#" + id + " .track, #" + id + " .diff-track");
       slider.min = spec.min; slider.max = spec.max; slider.step = spec.step;
       document.getElementById(id + "-min").textContent = spec.label(spec.min);
       document.getElementById(id + "-max").textContent = spec.label(spec.max);
       document.getElementById(id + "-hint").textContent = spec.hint || "";
-      const readyKey = [id, id.indexOf("curr") === 0 ? currSys : "", id === "lang" ? langSys : "", spec.min, spec.max, spec.low, spec.high].join(":");
+      const readyKey = [id, id.indexOf("curr") === 0 ? currSys : "", id === "lang" ? langSys : "", spec.min, spec.max, spec.low, spec.high, spec.mode || ""].join(":");
       if (id === "currCount" && currSys === "AP") {
         const nPick = pickedCountNow();
         slider.min = 0;
@@ -1004,9 +1038,15 @@
           slider.value = String(Math.min(Number(slider.max), Math.max(0, Number(slider.value))));
         }
         slider.dataset.ready = readyKey;
-      } else {
-        slider.style.pointerEvents = "";
+      } else if (spec.mode === "difficulty") {
         slider.disabled = false;
+        slider.style.pointerEvents = "";
+        if (slider.dataset.userMoved !== "1") {
+          const auto = evalCourseDifficulty(getMajorReq());
+          slider.value = String(diffLevelToVal(auto.level === "none" ? "low" : auto.level));
+        }
+        slider.dataset.ready = readyKey;
+      } else {
         slider.style.pointerEvents = "";
         slider.disabled = false;
         if (slider.dataset.ready !== readyKey) {
@@ -1020,14 +1060,59 @@
         const cap = Number(document.getElementById("currCount-slider").value) || 0;
         if (cap > 0 && val > cap) { slider.value = cap; val = cap; }
       }
-      document.getElementById(id + "-chip").textContent = spec.label(val);
-      document.getElementById(id + "-you").style.left = toPercent(val, spec.min, spec.max) + "%";
+
+      const chip = document.getElementById(id + "-chip");
       const hl = document.getElementById(id + "-hl");
       const tag = document.getElementById(id + "-tag");
       const verdict = document.getElementById(id + "-verdict");
       const badge = document.getElementById(id + "-badge");
+      const you = document.getElementById(id + "-you");
+
+      if (spec.mode === "difficulty") {
+        const step = Math.round(val);
+        const leftPct = { 1: 16.67, 2: 50, 3: 83.33 }[step] || 50;
+        chip.textContent = spec.label(step);
+        chip.className = "score-chip " + ({ 1: "diff-easy", 2: "diff-mid", 3: "diff-hard" }[step] || "diff-mid");
+        you.style.left = leftPct + "%";
+        you.querySelector(".pill").textContent = spec.label(step);
+        if (track) {
+          track.className = "diff-track";
+          track.innerHTML =
+            '<div class="diff-seg easy' + (step === 1 ? " active" : "") + '">易</div>' +
+            '<div class="diff-seg mid' + (step === 2 ? " active" : "") + '">中</div>' +
+            '<div class="diff-seg hard' + (step === 3 ? " active" : "") + '">难</div>';
+        }
+        tag.textContent = "当前：" + spec.label(step);
+        tag.style.left = leftPct + "%";
+        const copy = {
+          1: { t: "偏易", i: "🌱", d: "课偏简单或水课偏多，冲名校说服力不够。", lv: "low" },
+          2: { t: "中等", i: "🎯", d: "难度适中，再补专业核心课会更稳。", lv: "mid" },
+          3: { t: "偏难", i: "🔥", d: "选课够硬，对名校更有说服力。", lv: "high" }
+        }[step] || { t: "中等", i: "🎯", d: "", lv: "mid" };
+        verdict.className = "verdict " + copy.lv;
+        verdict.querySelector(".verdict-icon").textContent = copy.i;
+        verdict.querySelector("h2").textContent = copy.t;
+        verdict.querySelector("p").textContent = copy.d;
+        badge.classList.toggle("show", step >= 3);
+        if (step >= 3) {
+          badge.querySelector("h3").textContent = "选课够硬！";
+          badge.querySelector("p").textContent = "难度档到「难」，对冲刺名校更有说服力。";
+        }
+        return;
+      }
+
+      // 恢复普通尺子轨道（从难度尺切回来时）
+      if (track && track.classList.contains("diff-track")) {
+        track.className = "track";
+        track.innerHTML = '<div class="highlight" id="' + id + '-hl"></div>';
+      }
+      chip.className = "score-chip";
+      chip.textContent = spec.label(val);
+      you.style.left = toPercent(val, spec.min, spec.max) + "%";
+      you.querySelector(".pill").textContent = "你在这";
+      const hlEl = document.getElementById(id + "-hl");
       if (spec.low == null || spec.high == null) {
-        hl.style.width = "0";
+        if (hlEl) hlEl.style.width = "0";
         tag.textContent = "暂无统一区间";
         tag.style.left = "50%";
         verdict.className = "verdict none";
@@ -1039,8 +1124,10 @@
       }
       const left = toPercent(spec.low, spec.min, spec.max);
       const right = toPercent(spec.high, spec.min, spec.max);
-      hl.style.left = left + "%";
-      hl.style.width = Math.max(2, right - left) + "%";
+      if (hlEl) {
+        hlEl.style.left = left + "%";
+        hlEl.style.width = Math.max(2, right - left) + "%";
+      }
       tag.textContent = spec.tagText || (spec.label(spec.low) + "–" + spec.label(spec.high));
       tag.style.left = (left + right) / 2 + "%";
       const r = judge(val, spec.low, spec.high);
@@ -1055,6 +1142,10 @@
       verdict.querySelector("h2").textContent = copy.t;
       verdict.querySelector("p").textContent = copy.d;
       badge.classList.toggle("show", val >= spec.low);
+      if (badge.querySelector("h3")) {
+        badge.querySelector("h3").textContent = "达标！";
+        badge.querySelector("p").textContent = "你已经进入这所学校公开的竞争带。";
+      }
     }
 
     function bindRuler(id, specFn) {
@@ -1249,6 +1340,11 @@
       }
     }
 
+    function resetDiffSliderSync() {
+      const el = document.getElementById("currScore-slider");
+      if (el) delete el.dataset.userMoved;
+    }
+
     function syncCourseCountSlider() {
       const n = pickedCountNow();
       const slider = document.getElementById("currCount-slider");
@@ -1277,6 +1373,7 @@
         if (!cat.custom.some((x) => x.toLowerCase() === name.toLowerCase())) cat.custom.push(name);
       });
       syncCourseCountSlider();
+      resetDiffSliderSync();
       renderCoursePick();
       renderCustomCourses();
       refreshTests(false);
@@ -1301,6 +1398,7 @@
         b.onclick = () => {
           cat.custom.splice(i, 1);
           syncCourseCountSlider();
+          resetDiffSliderSync();
           renderCustomCourses();
           refreshTests(false);
         };
@@ -1375,6 +1473,7 @@
               else cat.picked[c.name] = true;
             }
             syncCourseCountSlider();
+            resetDiffSliderSync();
             renderCoursePick();
             refreshTests(false);
           };
@@ -1508,7 +1607,10 @@
           currentMajor = m;
           ["currCount", "currScore", "currSub"].forEach((id) => {
             const el = document.getElementById(id + "-slider");
-            if (el) delete el.dataset.ready;
+            if (el) {
+              delete el.dataset.ready;
+              if (id === "currScore") delete el.dataset.userMoved;
+            }
           });
           renderTestsMajors();
           renderMajors();
@@ -1559,7 +1661,7 @@
       const isAP = currSys === "AP";
       document.getElementById("currCountWrap").classList.remove("hidden");
       document.getElementById("currScoreCard").classList.remove("hidden");
-      document.getElementById("currScore").classList.toggle("hidden", isAP);
+      document.getElementById("currScore").classList.remove("hidden");
       document.getElementById("currSubWrap").classList.remove("hidden");
       document.getElementById("apPickWrap").classList.remove("hidden");
       const pickMeta = {
@@ -1581,7 +1683,8 @@
       document.querySelectorAll("[data-test-track]").forEach((x) => x.classList.toggle("active", x.dataset.testTrack === track));
       paintRuler("sat", satSpec(currentSchool));
       paintRuler("currCount", currCountSpec(currentSchool));
-      if (!isAP) paintRuler("currScore", currScoreSpec(currentSchool));
+      if (isAP) paintRuler("currScore", currDiffSpec());
+      else paintRuler("currScore", currScoreSpec(currentSchool));
       paintRuler("currSub", currSubSpec(currentSchool));
       paintRuler("lang", langSpec(currentSchool));
       updateApCountDisplay();
@@ -1706,7 +1809,12 @@
     document.getElementById("currSub").innerHTML = rulerHTML("currSub");
     document.getElementById("langRuler").innerHTML = rulerHTML("lang");
     ["sat", "currCount", "currScore", "currSub", "lang"].forEach((id) => {
-      document.getElementById(id + "-slider").addEventListener("input", () => refreshTests(false));
+      document.getElementById(id + "-slider").addEventListener("input", () => {
+        if (id === "currScore" && currSys === "AP") {
+          document.getElementById("currScore-slider").dataset.userMoved = "1";
+        }
+        refreshTests(false);
+      });
     });
 
     document.getElementById("backHome").onclick = () => showView("home");
