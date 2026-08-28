@@ -38,14 +38,40 @@
     }
     .top-bar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 16px; background: var(--burgundy);
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; background: var(--burgundy);
       border-bottom: 2px solid var(--gold);
       box-shadow: 0 4px 18px rgba(128, 0, 32, 0.22);
     }
     .top-brand {
-      color: var(--cream); font-size: 14px; font-weight: 800; letter-spacing: 0.02em;
+      appearance: none; border: 0; background: transparent; cursor: pointer;
+      color: var(--cream); font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
+      white-space: nowrap; flex-shrink: 0; padding: 4px 0;
     }
+    .top-brand:hover { color: #fff; }
+    .top-nav {
+      flex: 1; display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; min-width: 0; scrollbar-width: none;
+    }
+    .top-nav::-webkit-scrollbar { display: none; }
+    .top-nav-btn {
+      border: 1px solid rgba(255, 246, 232, 0.28); background: transparent;
+      color: rgba(255, 246, 232, 0.82); border-radius: 999px;
+      padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .top-nav-btn:hover:not(:disabled):not(.active) {
+      background: rgba(255, 246, 232, 0.12); color: #fff;
+    }
+    .top-nav-btn.active {
+      background: var(--cream); color: var(--burgundy); border-color: var(--gold);
+    }
+    .top-nav-btn:disabled { opacity: 0.32; cursor: default; }
+    .top-nav-sep {
+      width: 1px; height: 16px; background: rgba(255, 246, 232, 0.28);
+      margin: 0 2px; flex-shrink: 0;
+    }
+    .top-bar-right { flex-shrink: 0; margin-left: auto; }
     .wrap { max-width: 760px; margin: 0 auto; }
     .view { display: none; }
     .view.show { display: block; }
@@ -145,7 +171,18 @@
     .region-card.active h2, .module-card.active h2, .school-item.active h3 {
       color: var(--muted);
     }
-    .region-card .emoji, .module-card .emoji { font-size: 28px; display: block; margin-bottom: 8px; }
+    .card-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .region-card .emoji, .module-card .mod-emoji {
+      font-size: 28px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .region-seal, .mod-seal { display: none; }
     .region-card h2, .module-card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--text-on-card); }
     .region-card p, .module-card p { margin: 0; color: var(--muted-on-card); font-size: 13px; }
     .search, textarea, .text-in {
@@ -379,29 +416,184 @@
     #viewList h1,
     #viewList .lead { color: inherit; }
     #hubTitle span { color: var(--burgundy); font-weight: 800; }
+
+    /* ── 中文界面：楷体 + 中式模块 ── */
+    html[lang="zh-CN"] body {
+      font-family: "KaiTi", "STKaiti", "楷体", "FangSong", "仿宋", "SimSun", serif;
+    }
+    html[lang="zh-CN"] input,
+    html[lang="zh-CN"] textarea,
+    html[lang="zh-CN"] button {
+      font-family: inherit;
+    }
+    html[lang="zh-CN"] .eyebrow {
+      border-radius: 4px;
+      letter-spacing: 0.28em;
+      padding: 5px 12px;
+    }
+    html[lang="zh-CN"] h1 {
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+    html[lang="zh-CN"] .card {
+      border-radius: 8px;
+      border-width: 2px;
+      border-color: rgba(201, 168, 108, 0.45);
+      box-shadow: inset 0 0 0 1px rgba(255, 246, 232, 0.08), 0 10px 28px rgba(128, 0, 32, 0.14);
+    }
+    html[lang="zh-CN"] .target-line {
+      letter-spacing: 0.12em;
+    }
+    html[lang="zh-CN"] .chip,
+    html[lang="zh-CN"] .major-chip,
+    html[lang="zh-CN"] .top-nav-btn {
+      border-radius: 4px;
+    }
+    html[lang="zh-CN"] .region-seal,
+    html[lang="zh-CN"] .mod-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      background: linear-gradient(145deg, #FFF8F0 0%, #F5E6C8 100%);
+      border: 2px solid var(--gold);
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 1px rgba(128, 0, 32, 0.15), 0 2px 6px rgba(0, 0, 0, 0.12);
+      font-family: "KaiTi", "STKaiti", "楷体", serif;
+    }
+    html[lang="zh-CN"] .module-card .card-icons {
+      justify-content: center;
+    }
+
+    html[lang="zh-CN"] .module-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    html[lang="zh-CN"] .module-card {
+      border-radius: 6px;
+      padding: 18px 10px 16px;
+      text-align: center;
+      border: 2px solid rgba(201, 168, 108, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(255, 246, 232, 0.1), 0 6px 20px rgba(128, 0, 32, 0.16);
+      background: linear-gradient(180deg, var(--bg-card) 0%, #6E1A2E 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    html[lang="zh-CN"] .module-card::before,
+    html[lang="zh-CN"] .module-card::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(201, 168, 108, 0.75);
+      pointer-events: none;
+    }
+    html[lang="zh-CN"] .module-card::before {
+      top: 7px; left: 7px;
+      border-right: none; border-bottom: none;
+    }
+    html[lang="zh-CN"] .module-card::after {
+      bottom: 7px; right: 7px;
+      border-left: none; border-top: none;
+    }
+    html[lang="zh-CN"] .module-card h2 {
+      font-size: 1.15rem;
+      letter-spacing: 0.35em;
+      text-indent: 0.35em;
+      margin: 0 0 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(201, 168, 108, 0.35);
+    }
+    html[lang="zh-CN"] .module-card p {
+      font-size: 12px;
+      line-height: 1.75;
+      text-align: justify;
+      padding: 0 4px;
+    }
+    html[lang="zh-CN"] .module-card:hover {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, var(--bg-card-hover) 0%, #7A2438 100%);
+    }
+    html[lang="zh-CN"] .module-card.active {
+      background: var(--cream);
+      border-color: var(--gold);
+    }
+    html[lang="zh-CN"] .module-card.active h2 {
+      color: var(--burgundy);
+      border-bottom-color: rgba(128, 0, 32, 0.2);
+    }
+    html[lang="zh-CN"] .module-card.active p { color: var(--muted); }
+    html[lang="zh-CN"] .module-card.active .mod-seal,
+    html[lang="zh-CN"] .region-card.active .region-seal {
+      background: var(--burgundy);
+      color: var(--cream);
+      border-color: var(--burgundy);
+    }
+
+    html[lang="zh-CN"] .school-item {
+      border-radius: 6px;
+      border-width: 2px;
+    }
+    html[lang="zh-CN"] .qs-badge {
+      border-radius: 4px;
+      font-family: "KaiTi", "STKaiti", "楷体", serif;
+    }
+    html[lang="zh-CN"] .verdict,
+    html[lang="zh-CN"] .badge,
+    html[lang="zh-CN"] .result-box,
+    html[lang="zh-CN"] .comp-rec-wrap,
+    html[lang="zh-CN"] .req-banner {
+      border-radius: 6px;
+    }
+    html[lang="zh-CN"] .verdict-icon {
+      border-radius: 4px;
+    }
+
+    @media (max-width: 640px) {
+      html[lang="zh-CN"] .module-grid { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 480px) {
       h1 { font-size: 1.4rem; }
       .region-grid { grid-template-columns: 1fr; }
+      .top-brand { font-size: 11px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
+      .top-nav-btn { padding: 4px 8px; font-size: 11px; }
     }
   </style>
 </head>
 <body>
   <header class="top-bar">
-    <span class="top-brand">HardSoft Compass</span>
-    <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">🌐 EN</button>
+    <button type="button" class="top-brand" id="navBrand">HardSoft Compass</button>
+    <nav class="top-nav" id="topNav" aria-label="Main navigation">
+      <button type="button" class="top-nav-btn" data-nav="home">首页</button>
+      <button type="button" class="top-nav-btn" data-nav="nation">国籍</button>
+      <button type="button" class="top-nav-btn" data-nav="school">学校</button>
+      <span class="top-nav-sep" aria-hidden="true"></span>
+      <button type="button" class="top-nav-btn" data-nav="tests" disabled>标化</button>
+      <button type="button" class="top-nav-btn" data-nav="comps" disabled>竞赛</button>
+      <button type="button" class="top-nav-btn" data-nav="acts" disabled>活动</button>
+    </nav>
+    <div class="top-bar-right">
+      <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">🌐 EN</button>
+    </div>
   </header>
   <div class="wrap">
     <section class="view show" id="viewHome">
       <div class="eyebrow">标化 · 竞赛 · 活动</div>
       <h1>HardSoft Compass</h1>
       <p class="lead">先选国籍，再选留学地区。点学校时，这个身份申不了会提示。</p>
-      <div class="card">
+      <div class="card" id="homeNationCard">
         <p class="target-line">① 你的国籍 / 申请身份</p>
         <p class="hint">必须先选。后面只按这个身份判断能不能申。</p>
         <div class="chips" id="nationChips"></div>
         <p class="lead" id="nationHint">还没选国籍。</p>
       </div>
-      <div class="card">
+      <div class="card" id="homeRegionCard">
         <p class="target-line">② 留学地区</p>
         <div class="region-grid" id="regionGrid"></div>
       </div>
@@ -421,9 +613,9 @@
       <p class="target-line" id="hubTitle">目标校</p>
       <p class="en-name" id="hubEn"></p>
       <div class="module-grid">
-        <button class="module-card" data-mod="tests"><span class="emoji">📏</span><h2>标化</h2><p>SAT 单独一把尺。AP / A-Level / IB 三个都能对照，不跟国家绑定。托福 / 雅思二选一。</p></button>
-        <button class="module-card" data-mod="comps"><span class="emoji">🏆</span><h2>竞赛</h2><p>先选理科或文科专业，再输入你的竞赛，看这所学校是否点名。</p></button>
-        <button class="module-card" data-mod="acts"><span class="emoji">🌱</span><h2>活动</h2><p>写下你的活动，对照这所学校的活动重点，给出改进建议。</p></button>
+        <button class="module-card" data-mod="tests"><div class="card-icons"><span class="mod-seal">标</span><span class="mod-icon mod-emoji">📏</span></div><h2>标化</h2><p>SAT 单独一把尺。AP / A-Level / IB 三个都能对照，不跟国家绑定。托福 / 雅思二选一。</p></button>
+        <button class="module-card" data-mod="comps"><div class="card-icons"><span class="mod-seal">竞</span><span class="mod-icon mod-emoji">🏆</span></div><h2>竞赛</h2><p>先选理科或文科专业，再输入你的竞赛，看这所学校是否点名。</p></button>
+        <button class="module-card" data-mod="acts"><div class="card-icons"><span class="mod-seal">活</span><span class="mod-icon mod-emoji">🌱</span></div><h2>活动</h2><p>写下你的活动，对照这所学校的活动重点，给出改进建议。</p></button>
       </div>
       <section class="card">
         <p class="target-line">这所学校的公开标准</p>
@@ -578,10 +770,10 @@
     const ALEVEL = ["CCC","BCC","BBC","BBB","ABB","AAB","AAA","A*AA","A*A*A","A*A*A*"];
     const IDENTITIES = ["中国大陆", "中国香港", "中国澳门", "中国台湾", "美国", "英国", "加拿大", "新加坡", "澳大利亚", "其他"];
     const REGIONS = [
-      { key: "美国", title: "美国", titleEn: "United States", emoji: "🇺🇸", desc: "看 SAT/ACT 分位比较多", descEn: "SAT/ACT percentiles matter more" },
-      { key: "英国", title: "英国", titleEn: "United Kingdom", emoji: "🇬🇧", desc: "更多看 A-Level / IB / 入学考试", descEn: "A-Level / IB / admissions tests" },
-      { key: "香港", title: "中国香港", titleEn: "Hong Kong", emoji: "🇭🇰", desc: "国际生常有 SAT 最低线", descEn: "Intl students often need SAT minimums" },
-      { key: "其他", title: "其他留学地区", titleEn: "Other regions", emoji: "🌏", desc: "新加坡、澳洲、加拿大、欧亚等", descEn: "Singapore, Australia, Canada, Eurasia, etc." }
+      { key: "美国", title: "美国", titleEn: "United States", emoji: "🇺🇸", seal: "美", desc: "看 SAT/ACT 分位比较多", descEn: "SAT/ACT percentiles matter more" },
+      { key: "英国", title: "英国", titleEn: "United Kingdom", emoji: "🇬🇧", seal: "英", desc: "更多看 A-Level / IB / 入学考试", descEn: "A-Level / IB / admissions tests" },
+      { key: "香港", title: "中国香港", titleEn: "Hong Kong", emoji: "🇭🇰", seal: "港", desc: "国际生常有 SAT 最低线", descEn: "Intl students often need SAT minimums" },
+      { key: "其他", title: "其他留学地区", titleEn: "Other regions", emoji: "🌏", seal: "域", desc: "新加坡、澳洲、加拿大、欧亚等", descEn: "Singapore, Australia, Canada, Eurasia, etc." }
     ];
     let uiLang = localStorage.getItem("hsc-lang") || "zh";
     const STR = {
@@ -666,6 +858,15 @@
       compsInputPh: { zh: "IMO\nIPhO\n辩论", en: "IMO\nIPhO\nDebate" },
       actsInputPh: { zh: "例如：高一到高三负责学校机器人社…", en: "e.g. Led robotics club G9–12, built line-following robot…" },
       hubTarget: { zh: "目标校", en: "Target" },
+      navHome: { zh: "首页", en: "Home" },
+      navNation: { zh: "国籍", en: "Nationality" },
+      navSchool: { zh: "学校", en: "Schools" },
+      schoolSearchTitle: { zh: "搜索学校", en: "Search schools" },
+      schoolSearchLead: { zh: "输入中文名或英文名，搜索你想去的大学。", en: "Search by Chinese or English name for your target university." },
+      schoolSearchEmpty: { zh: "没有匹配的学校，换个关键词试试。", en: "No matching schools — try another keyword." },
+      navTests: { zh: "标化", en: "Tests" },
+      navComps: { zh: "竞赛", en: "Comps" },
+      navActs: { zh: "活动", en: "Acts" },
       schoolsSuffix: { zh: " 所", en: " schools" },
       youAreHere: { zh: "你在这", en: "You" },
       noRange: { zh: "暂无统一区间", en: "No unified range" },
@@ -693,7 +894,8 @@
       diffHint: { zh: "左易 → 右难。勾课会自动估一档，也可自己拖；黄色「你在这」和底下图标会跟着变。", en: "Easy ← → Hard. Picking courses auto-estimates; drag to adjust. Marker and icons follow." },
       currentPrefix: { zh: "当前：", en: "Now: " },
       sourcesLabel: { zh: "数据来源", en: "Sources" },
-      denyNationFirst: { zh: "请先填写国籍", en: "Please select nationality first" },
+      denyNationFirst: { zh: "请先选择国籍", en: "Please select nationality first" },
+      denySchoolFirst: { zh: "请先选择学校", en: "Please select a school first" },
       denyBlocked: { zh: "你的国籍不可申请该校", en: "Your status cannot apply to this school" },
       nationEmpty: { zh: "还没选国籍。", en: "No nationality selected." },
       reqBannerEmpty: { zh: "选一个专业后，这里会写最少几门、多少分。", en: "Pick a major to see minimum courses and scores." },
@@ -842,11 +1044,14 @@
       const majorHintEl = document.getElementById("majorHint");
       if (majorHintEl && !currentMajor) majorHintEl.textContent = t("majorHintEmpty");
       if (views.tests.classList.contains("show") && currentSchool) refreshTests(false);
+      updateTopNav();
     }
     function refreshDynamicUI() {
       renderHome();
-      if (views.list.classList.contains("show") && currentRegion) openList(currentRegion);
-      else if (views.hub.classList.contains("show") && currentSchool) refreshHub();
+      if (views.list.classList.contains("show")) {
+        if (listMode === "global") refreshListView();
+        else if (currentRegion) openList(currentRegion);
+      } else if (views.hub.classList.contains("show") && currentSchool) refreshHub();
       else if (views.tests.classList.contains("show") && currentSchool) refreshTests(false);
       else if (views.comps.classList.contains("show") && currentSchool) {
         renderMajors();
@@ -859,6 +1064,7 @@
         refreshActsView();
         if (document.getElementById("actInput").value.trim().length >= 12) reviewAct();
       }
+      updateTopNav();
     }
     function setLang(next) {
       uiLang = next === "en" ? "en" : "zh";
@@ -1409,14 +1615,17 @@
 
     const schools = (window.SCHOOLS || []).map((s, i) => ({ ...s, id: i }));
     let currentRegion = "美国";
-    let currentSchool = schools[0];
+    let currentSchool = null;
     let listFilter = "";
+    let listMode = "region";
     let currSys = "AP";
     let langSys = "TOEFL";
     let track = "理科";
     let currentMajor = MAJORS[0];
     let lastModule = "";
     let userNation = "";
+    let currentViewName = "home";
+    let navFocus = "home";
 
     const views = {
       home: document.getElementById("viewHome"),
@@ -1428,8 +1637,99 @@
     };
 
     function showView(name) {
+      if (name !== "home" && !userNation) {
+        showDeny(t("denyNationFirst"));
+        navFocus = "nation";
+        name = "home";
+        currentViewName = name;
+        Object.keys(views).forEach((k) => views[k].classList.toggle("show", k === name));
+        updateTopNav();
+        requestAnimationFrame(() => {
+          const el = document.getElementById("homeNationCard");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        return;
+      }
+      const moduleViews = { tests: 1, comps: 1, acts: 1 };
+      if (moduleViews[name] && !currentSchool) {
+        if (!userNation) {
+          showDeny(t("denyNationFirst"));
+          navFocus = "nation";
+          name = "home";
+          currentViewName = name;
+          Object.keys(views).forEach((k) => views[k].classList.toggle("show", k === name));
+          updateTopNav();
+          requestAnimationFrame(() => {
+            const el = document.getElementById("homeNationCard");
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          return;
+        }
+        showDeny(t("denySchoolFirst"));
+        navFocus = "school";
+        openSchoolSearch();
+        return;
+      }
+      currentViewName = name;
       Object.keys(views).forEach((k) => views[k].classList.toggle("show", k === name));
       window.scrollTo(0, 0);
+      updateTopNav();
+    }
+    function scrollToHomeSection(sectionId) {
+      showView("home");
+      requestAnimationFrame(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    function updateTopNav() {
+      const navLabels = {
+        home: t("navHome"),
+        nation: t("navNation"),
+        school: t("navSchool"),
+        tests: t("navTests"),
+        comps: t("navComps"),
+        acts: t("navActs")
+      };
+      const moduleView = { tests: "tests", comps: "comps", acts: "acts" };
+      document.querySelectorAll(".top-nav-btn").forEach((btn) => {
+        const nav = btn.dataset.nav;
+        btn.textContent = navLabels[nav] || btn.textContent;
+        btn.classList.remove("active");
+        if (nav === "home") {
+          btn.disabled = false;
+          btn.classList.toggle("active", currentViewName === "home" && navFocus === "home");
+        } else if (nav === "nation") {
+          btn.disabled = false;
+          btn.classList.toggle("active", navFocus === "nation");
+        } else if (nav === "school") {
+          btn.disabled = false;
+          btn.classList.toggle("active", navFocus === "school" || currentViewName === "list");
+        } else if (moduleView[nav]) {
+          btn.disabled = false;
+          btn.classList.toggle("active", currentViewName === nav);
+        }
+      });
+    }
+    function navigateTop(nav) {
+      if (nav === "home") {
+        navFocus = "home";
+        showView("home");
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (nav === "nation") {
+        navFocus = "nation";
+        scrollToHomeSection("homeNationCard");
+        return;
+      }
+      if (nav === "school") {
+        openSchoolSearch();
+        return;
+      }
+      if (nav === "tests") { if (!requireSchool()) return; openTests(); return; }
+      if (nav === "comps") { if (!requireSchool()) return; openComps(); return; }
+      if (nav === "acts") { if (!requireSchool()) return; openActs(); return; }
     }
     function regionTitle(key) {
       const r = REGIONS.find((x) => x.key === key);
@@ -1491,6 +1791,21 @@
       el.classList.add("show");
       clearTimeout(showDeny._t);
       showDeny._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+    function requireNation() {
+      if (userNation) return true;
+      showDeny(t("denyNationFirst"));
+      navFocus = "nation";
+      scrollToHomeSection("homeNationCard");
+      return false;
+    }
+    function requireSchool() {
+      if (!requireNation()) return false;
+      if (currentSchool) return true;
+      showDeny(t("denySchoolFirst"));
+      navFocus = "school";
+      openSchoolSearch();
+      return false;
     }
     function schoolBlockReason(school) {
       if (!userNation) return t("denyNationFirst");
@@ -1902,12 +2217,9 @@
       REGIONS.forEach((r) => {
         const btn = document.createElement("button");
         btn.className = "region-card";
-        btn.innerHTML = `<span class="emoji">${r.emoji}</span><h2>${uiLang === "en" ? r.titleEn : r.title}</h2><p>${countIn(r.key)}${t("schoolsSuffix")} · ${uiLang === "en" ? r.descEn : r.desc}</p>`;
+        btn.innerHTML = `<div class="card-icons"><span class="region-seal">${r.seal}</span><span class="emoji">${r.emoji}</span></div><h2>${uiLang === "en" ? r.titleEn : r.title}</h2><p>${countIn(r.key)}${t("schoolsSuffix")} · ${uiLang === "en" ? r.descEn : r.desc}</p>`;
         btn.onclick = () => {
-          if (!userNation) {
-            showDeny(t("denyNationFirst"));
-            return;
-          }
+          if (!requireNation()) return;
           grid.querySelectorAll(".region-card").forEach((x) => x.classList.remove("active"));
           btn.classList.add("active");
           openList(r.key);
@@ -1915,30 +2227,71 @@
         grid.appendChild(btn);
       });
     }
+    function refreshListView() {
+      if (listMode === "global") {
+        document.getElementById("listTitle").textContent = t("schoolSearchTitle");
+        document.getElementById("listLead").textContent = t("schoolSearchLead");
+      } else if (currentRegion) {
+        document.getElementById("listTitle").textContent = regionTitle(currentRegion);
+        document.getElementById("listLead").textContent = userNation
+          ? (t("listLeadTpl") + identityLabel(userNation) + t("listLeadSuffix"))
+          : t("listDefaultLead");
+      }
+      document.getElementById("searchBox").placeholder = t("searchSchoolPh");
+      renderList();
+    }
+    function openSchoolSearch(resetQuery) {
+      if (!requireNation()) return;
+      listMode = "global";
+      navFocus = "school";
+      if (resetQuery !== false) {
+        document.getElementById("searchBox").value = "";
+        listFilter = "";
+      }
+      refreshListView();
+      showView("list");
+      requestAnimationFrame(() => {
+        const box = document.getElementById("searchBox");
+        if (box) box.focus();
+      });
+    }
     function openList(key) {
+      if (!requireNation()) return;
+      listMode = "region";
       currentRegion = key;
+      navFocus = "school";
       document.getElementById("searchBox").value = "";
       listFilter = "";
-      document.getElementById("listTitle").textContent = regionTitle(key);
-      document.getElementById("listLead").textContent = userNation
-        ? (t("listLeadTpl") + identityLabel(userNation) + t("listLeadSuffix"))
-        : t("listDefaultLead");
-      renderList();
+      refreshListView();
       showView("list");
     }
     function renderList() {
       const box = document.getElementById("schoolList");
       const q = listFilter.trim().toLowerCase();
-      const list = schools.filter((s) => s.segment === currentRegion && (!q || (s.nameZh + s.nameEn + s.countryZh).toLowerCase().includes(q)));
-      if (!list.length) { box.innerHTML = `<p class="empty">${t("listEmpty")}</p>`; return; }
+      let list;
+      if (listMode === "global") {
+        list = schools.filter((s) => {
+          if (!q) return true;
+          const hay = (s.nameZh + " " + s.nameEn + " " + s.countryZh + " " + s.country + " " + s.segment + " " + regionTitle(s.segment)).toLowerCase();
+          return hay.includes(q);
+        });
+        list.sort((a, b) => a.qs - b.qs);
+      } else {
+        list = schools.filter((s) => s.segment === currentRegion && (!q || (s.nameZh + s.nameEn + s.countryZh).toLowerCase().includes(q)));
+      }
+      if (!list.length) {
+        box.innerHTML = `<p class="empty">${escapeHtml(listMode === "global" ? t("schoolSearchEmpty") : t("listEmpty"))}</p>`;
+        return;
+      }
       box.innerHTML = "";
       list.forEach((s) => {
         const btn = document.createElement("button");
         const blocked = schoolBlockReason(s);
         btn.className = "school-item" + (blocked ? " blocked" : "");
-        const place = s.segment === "其他" ? s.countryZh + " · " : "";
-        btn.innerHTML = `<div class="qs-badge">${s.qs}</div><div><h3>${schoolName(s)}</h3><p>${place}${uiLang === "en" ? s.country : s.nameEn}${blocked ? t("blockedTag") : ""}</p></div>`;
+        const regionTag = listMode === "global" ? regionTitle(s.segment) + " · " : (s.segment === "其他" ? s.countryZh + " · " : "");
+        btn.innerHTML = `<div class="qs-badge">${s.qs}</div><div><h3>${schoolName(s)}</h3><p>${regionTag}${uiLang === "en" ? s.country : s.nameEn}${blocked ? t("blockedTag") : ""}</p></div>`;
         btn.onclick = () => {
+          if (!requireNation()) return;
           const why = schoolBlockReason(s);
           if (why) {
             showDeny(why);
@@ -1982,6 +2335,7 @@
     }
 
     function openHub(id) {
+      if (!requireNation()) return;
       currentSchool = schools[id];
       if (!currentSchool) return;
       const why = schoolBlockReason(currentSchool);
@@ -2378,6 +2732,7 @@
     }
 
     function openTests() {
+      if (!requireSchool()) return;
       document.getElementById("testsSchool").textContent = schoolName(currentSchool);
       setChips(document.getElementById("currChips"), ["AP", "A-Level", "IB"], currSys, (n) => {
         currSys = n;
@@ -2731,6 +3086,7 @@
       if (document.getElementById("compResult") && document.getElementById("compResult").dataset.dynamic === "1") reviewComps();
     }
     function openComps() {
+      if (!requireSchool()) return;
       document.getElementById("compsSchool").textContent = schoolName(currentSchool);
       renderMajors();
       updateCompSchoolBox();
@@ -2775,6 +3131,7 @@
       return ACT_THEMES.filter((th) => th.words.some((w) => t.includes(w.toLowerCase())));
     }
     function openActs() {
+      if (!requireSchool()) return;
       refreshActsView();
       document.getElementById("actBadge").classList.remove("show");
       showView("acts");
@@ -2844,13 +3201,18 @@
       });
     });
 
-    document.getElementById("backHome").onclick = () => showView("home");
-    document.getElementById("backList").onclick = () => openList(currentRegion);
+    document.getElementById("backHome").onclick = () => { navFocus = "home"; showView("home"); };
+    document.getElementById("backList").onclick = () => {
+      if (listMode === "global") openSchoolSearch(false);
+      else if (currentRegion) openList(currentRegion);
+      else openSchoolSearch();
+    };
     document.getElementById("backHub1").onclick = () => showView("hub");
     document.getElementById("backHub2").onclick = () => showView("hub");
     document.getElementById("backHub3").onclick = () => showView("hub");
     document.querySelectorAll(".module-card").forEach((b) => {
       b.onclick = () => {
+        if (!requireSchool()) return;
         lastModule = b.dataset.mod;
         document.querySelectorAll(".module-card").forEach((x) => x.classList.toggle("active", x === b));
         if (b.dataset.mod === "tests") openTests();
@@ -2904,6 +3266,10 @@
     document.getElementById("actBtn").onclick = reviewAct;
 
     document.getElementById("langToggle").onclick = () => setLang(uiLang === "en" ? "zh" : "en");
+    document.getElementById("navBrand").onclick = () => navigateTop("home");
+    document.querySelectorAll(".top-nav-btn").forEach((btn) => {
+      btn.onclick = () => navigateTop(btn.dataset.nav);
+    });
     try { setLang(uiLang); } catch (e) {
       console.error("setLang failed:", e);
       renderHome();
