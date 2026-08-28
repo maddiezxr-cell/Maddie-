@@ -3,31 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>标化 / 软实力定位器 · 升学雷达</title>
+  <title>HardSoft Compass</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --bg-card: #151b30;
-      --line: rgba(255, 255, 255, 0.08);
-      --text: #f4f7ff;
-      --muted: #9aa6c4;
-      --green: #3dffa0;
-      --gold: #ffd166;
-      --red: #ff6b7a;
-      --blue: #6cb6ff;
-      --track: #2a3354;
+      --bg: #FFF6E8;
+      --bg-card: #800020;
+      --bg-card-hover: #922435;
+      --bg-nested: #A03848;
+      --bg-nested-hover: #B85060;
+      --bg-input: #FFFBF2;
+      --bg-inner: #883040;
+      --line: rgba(128, 0, 32, 0.16);
+      --line-on-card: rgba(255, 248, 245, 0.2);
+      --text: #2C1810;
+      --text-on-card: #FFF8F5;
+      --muted: #8A7568;
+      --muted-on-card: rgba(255, 248, 245, 0.72);
+      --cream: #FFF6E8;
+      --burgundy: #800020;
+      --green: #FFF6E8;
+      --gold: #C9A86C;
+      --red: #B54A4A;
+      --blue: #5B7FA6;
+      --track: #E8DDD2;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
-      background:
-        radial-gradient(1200px 500px at 10% -10%, rgba(61, 255, 160, 0.12), transparent 50%),
-        radial-gradient(900px 400px at 100% 0%, rgba(255, 209, 102, 0.1), transparent 45%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 48px;
+      padding: 62px 16px 48px;
+    }
+    .top-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; background: var(--burgundy);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 18px rgba(128, 0, 32, 0.22);
+    }
+    .top-brand {
+      color: var(--cream); font-size: 14px; font-weight: 800; letter-spacing: 0.02em;
     }
     .wrap { max-width: 760px; margin: 0 auto; }
     .view { display: none; }
@@ -36,89 +53,136 @@
       display: inline-block;
       font-size: 12px;
       letter-spacing: 0.12em;
-      color: var(--gold);
-      background: rgba(255, 209, 102, 0.1);
-      border: 1px solid rgba(255, 209, 102, 0.25);
+      color: var(--burgundy);
+      background: rgba(128, 0, 32, 0.08);
+      border: 1px solid rgba(128, 0, 32, 0.2);
       border-radius: 999px;
       padding: 4px 10px;
       margin-bottom: 10px;
     }
-    h1 { font-size: 1.7rem; margin: 0 0 8px; line-height: 1.25; }
+    h1 { font-size: 1.7rem; margin: 0 0 4px; line-height: 1.25; color: var(--burgundy); }
+    .subtitle-en {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 500;
+    }
     .lead { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
     .card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent 40%), var(--bg-card);
-      border: 1px solid var(--line);
+      background: var(--bg-card);
+      border: 1px solid var(--line-on-card);
       border-radius: 20px;
       padding: 18px 16px 20px;
       margin-top: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 12px 32px rgba(128, 0, 32, 0.15);
+      color: var(--text-on-card);
     }
+    .card .target-line,
+    .card .hint,
+    .card .lead,
+    .card .en-name,
+    .card .ruler-label,
+    .card .fact span,
+    .card .verdict p,
+    .card .badge p,
+    .card .result-box,
+    .card .req-banner,
+    .card .empty { color: var(--muted-on-card); }
+    .card .target-line { color: var(--text-on-card); }
+    .card .target-line span { color: var(--gold); }
+    .card .fact b { color: var(--gold); }
+    .card .fact a { color: #E8C9A0; }
     .back {
       appearance: none; border: 0; background: transparent;
-      color: var(--gold); font-size: 14px; padding: 0 0 10px; cursor: pointer;
+      color: var(--burgundy); font-size: 14px; padding: 0 0 10px; cursor: pointer;
     }
+    .view:not(#viewHome) .back { color: var(--gold); }
     .region-grid, .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
     .module-grid { grid-template-columns: 1fr; }
     .region-card, .module-card, .major-chip, .school-item, .chip, .ap-course {
-      text-align: left; border: 1px solid var(--line); background: #1c2440;
-      color: var(--text); cursor: pointer;
-      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      text-align: left; border: 1px solid var(--line-on-card);
+      color: var(--text-on-card); cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .region-card, .module-card, .school-item {
+      background: var(--bg-card);
+    }
+    .card .region-card,
+    .card .chip,
+    .card .major-chip,
+    .card .ap-course {
+      background: var(--bg-nested);
     }
     .region-card, .module-card {
       border-radius: 18px; padding: 18px 16px;
+      box-shadow: 0 8px 24px rgba(128, 0, 32, 0.18);
     }
     .region-card { min-height: 128px; }
-    .region-card:hover, .module-card:hover, .school-item:hover, .chip:hover, .major-chip:hover, .ap-course:hover {
-      border-color: var(--green);
+    .region-card:hover, .module-card:hover, .school-item:hover {
+      border-color: var(--gold);
+      background: var(--bg-card-hover);
+    }
+    .card .region-card:hover,
+    .card .chip:hover,
+    .card .major-chip:hover,
+    .card .ap-course:hover {
+      border-color: var(--gold);
+      background: var(--bg-nested-hover);
     }
     .region-card:active, .module-card:active, .school-item:active,
     .chip:active, .major-chip:active, .ap-course:active,
     .region-card.active, .module-card.active, .school-item.active,
     .chip.active, .major-chip.active, .ap-course.picked {
-      background: var(--green);
-      border-color: var(--green);
-      color: #062014;
+      background: var(--cream);
+      border-color: var(--cream);
+      color: var(--burgundy);
+      box-shadow: 0 4px 16px rgba(128, 0, 32, 0.12);
     }
     .region-card:active p, .module-card:active p, .school-item:active p,
     .region-card.active p, .module-card.active p, .school-item.active p,
     .region-card:active h2, .module-card:active h2, .school-item:active h3,
     .region-card.active h2, .module-card.active h2, .school-item.active h3 {
-      color: #062014;
+      color: var(--muted);
     }
     .region-card .emoji, .module-card .emoji { font-size: 28px; display: block; margin-bottom: 8px; }
-    .region-card h2, .module-card h2 { margin: 0 0 6px; font-size: 1.15rem; }
-    .region-card p, .module-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .region-card h2, .module-card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--text-on-card); }
+    .region-card p, .module-card p { margin: 0; color: var(--muted-on-card); font-size: 13px; }
     .search, textarea, .text-in {
-      width: 100%; margin-top: 12px; border: 1px solid var(--line);
-      background: #12182b; color: var(--text); border-radius: 12px;
+      width: 100%; margin-top: 12px; border: 1px solid var(--line-on-card);
+      background: var(--bg-inner); color: var(--text-on-card); border-radius: 12px;
       padding: 12px 14px; font-size: 16px; font-family: inherit;
     }
+    .search::placeholder, textarea::placeholder, .text-in::placeholder { color: rgba(255, 248, 245, 0.45); }
     textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
     .school-list, .major-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .school-item {
       width: 100%; border-radius: 14px; padding: 12px 14px;
       display: flex; gap: 12px; align-items: center;
+      background: var(--bg-card);
     }
     .qs-badge {
       flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px;
       display: grid; place-items: center;
-      background: rgba(255, 209, 102, 0.12); color: var(--gold);
+      background: rgba(250, 246, 240, 0.14); color: var(--gold);
       font-weight: 800; font-size: 13px;
     }
-    .school-item h3 { margin: 0 0 2px; font-size: 1rem; }
-    .school-item p { margin: 0; color: var(--muted); font-size: 12px; }
+    .school-item h3 { margin: 0 0 2px; font-size: 1rem; color: var(--text-on-card); }
+    .school-item p { margin: 0; color: var(--muted-on-card); font-size: 12px; }
     .tag {
       display: inline-block; margin: 4px 6px 0 0; font-size: 11px;
-      color: var(--green); border: 1px solid rgba(61,255,160,0.35);
+      color: var(--gold); border: 1px solid rgba(201, 168, 108, 0.45);
       border-radius: 999px; padding: 2px 8px;
     }
-    .tag.dim { color: var(--muted); border-color: var(--line); }
-    .tag.hot { color: var(--gold); border-color: rgba(255,209,102,0.4); }
-    .tag.warn { color: var(--red); border-color: rgba(255,107,122,0.35); }
-    .empty { color: var(--muted); text-align: center; padding: 24px 8px; }
+    .tag.dim { color: var(--muted-on-card); border-color: var(--line-on-card); }
+    .tag.hot { color: var(--gold); border-color: rgba(201, 168, 108, 0.55); }
+    .tag.warn { color: #F0B4B4; border-color: rgba(181, 74, 74, 0.45); }
+    .empty { color: var(--muted-on-card); text-align: center; padding: 24px 8px; }
     .target-line { margin: 8px 0 6px; font-size: 1.05rem; font-weight: 700; }
-    .target-line span { color: var(--green); }
+    .target-line span { color: var(--burgundy); }
+    .card .target-line span { color: var(--gold); }
     .en-name { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+    .card .en-name { color: var(--muted-on-card); }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
     .chip, .major-chip {
       border-radius: 999px; padding: 8px 12px; font-size: 14px;
@@ -127,39 +191,39 @@
     .major-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .ruler-label {
       display: flex; justify-content: space-between;
-      color: var(--muted); font-size: 12px; margin-bottom: 8px;
+      color: var(--muted-on-card); font-size: 12px; margin-bottom: 8px;
     }
     .track-wrap { position: relative; padding-top: 48px; padding-bottom: 8px; }
     .track {
       position: relative; height: 18px; border-radius: 999px;
-      background: var(--track); box-shadow: inset 0 1px 4px rgba(0,0,0,0.4); overflow: hidden;
+      background: var(--track); box-shadow: inset 0 1px 3px rgba(128, 0, 32, 0.08); overflow: hidden;
     }
     .highlight {
       position: absolute; top: 0; height: 100%;
-      background: linear-gradient(90deg, rgba(61,255,160,0.25), rgba(61,255,160,0.55));
-      border: 1px solid var(--green); border-radius: 999px; box-sizing: border-box;
+      background: rgba(201, 168, 108, 0.55);
+      border: 1px solid var(--gold); border-radius: 999px; box-sizing: border-box;
     }
     .diff-track {
       display: flex; height: 22px; border-radius: 999px; overflow: hidden;
-      box-shadow: inset 0 1px 4px rgba(0,0,0,0.4);
+      box-shadow: inset 0 1px 3px rgba(128, 0, 32, 0.08);
     }
     .diff-seg {
       flex: 1; display: grid; place-items: center;
       font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
     }
-    .diff-seg.easy { background: rgba(61, 255, 160, 0.22); color: var(--green); }
-    .diff-seg.mid { background: rgba(108, 182, 255, 0.28); color: var(--blue); }
-    .diff-seg.hard { background: rgba(255, 107, 122, 0.28); color: var(--red); }
+    .diff-seg.easy { background: rgba(255, 246, 232, 0.92); color: #6B8F71; }
+    .diff-seg.mid { background: rgba(201, 168, 108, 0.35); color: #8B6914; }
+    .diff-seg.hard { background: rgba(160, 56, 72, 0.22); color: var(--bg-nested); }
     .diff-track .diff-seg.active {
       box-shadow: inset 0 0 0 2px var(--gold);
-      filter: brightness(1.25);
+      filter: brightness(1.08);
     }
-    .score-chip.diff-easy { color: var(--green); background: rgba(61, 255, 160, 0.12); }
-    .score-chip.diff-mid { color: var(--blue); background: rgba(108, 182, 255, 0.14); }
-    .score-chip.diff-hard { color: var(--red); background: rgba(255, 107, 122, 0.14); }
+    .score-chip.diff-easy { color: #6B8F71; background: rgba(107, 143, 113, 0.12); }
+    .score-chip.diff-mid { color: #8B6914; background: rgba(201, 168, 108, 0.18); }
+    .score-chip.diff-hard { color: var(--bg-nested); background: rgba(160, 56, 72, 0.12); }
     .range-tag {
       position: absolute; top: 28px; transform: translateX(-50%);
-      font-size: 12px; color: var(--green); white-space: nowrap; font-weight: 600;
+      font-size: 12px; color: var(--gold); white-space: nowrap; font-weight: 600;
       max-width: 94%; overflow: hidden; text-overflow: ellipsis;
     }
     .you-marker {
@@ -169,55 +233,54 @@
     }
     .you-marker .dot {
       width: 14px; height: 14px; border-radius: 50%; background: var(--gold);
-      box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.25), 0 0 16px var(--gold);
+      box-shadow: 0 0 0 4px rgba(201, 168, 108, 0.25), 0 0 12px rgba(201, 168, 108, 0.45);
     }
     .you-marker .pill {
-      margin-top: 2px; font-size: 11px; font-weight: 700; color: #1a1400;
+      margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--burgundy);
       background: var(--gold); border-radius: 999px; padding: 2px 8px;
     }
     .slider-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
     input[type="range"] {
       -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
-      border-radius: 999px; background: #2e385c; outline: none;
+      border-radius: 999px; background: var(--track); outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
-      background: var(--gold); border: 3px solid #fff4cc;
-      box-shadow: 0 0 12px rgba(255, 209, 102, 0.7); cursor: grab;
+      background: var(--gold); border: 3px solid var(--cream);
+      box-shadow: 0 2px 8px rgba(128, 0, 32, 0.18); cursor: grab;
     }
     .score-chip {
       min-width: 78px; text-align: center; font-weight: 800; font-size: 1.05rem;
-      color: var(--gold); background: rgba(255, 209, 102, 0.1);
+      color: var(--gold); background: rgba(250, 246, 240, 0.12);
       border-radius: 12px; padding: 8px 10px;
       max-width: 58%; line-height: 1.25; white-space: normal;
     }
     .verdict {
       display: flex; gap: 14px; align-items: center; margin-top: 16px;
-      padding: 14px; border-radius: 16px; background: #12182b; border: 1px solid var(--line);
+      padding: 14px; border-radius: 16px; background: var(--bg-inner); border: 1px solid var(--line-on-card);
     }
     .verdict-icon {
       width: 52px; height: 52px; border-radius: 16px;
       display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
     }
-    .verdict.low .verdict-icon { background: rgba(255, 107, 122, 0.18); }
-    .verdict.mid .verdict-icon { background: rgba(108, 182, 255, 0.18); }
-    .verdict.high .verdict-icon { background: rgba(255, 209, 102, 0.2); }
-    .verdict.none .verdict-icon { background: rgba(154, 166, 196, 0.16); }
-    .verdict h2 { margin: 0 0 4px; font-size: 1.15rem; }
-    .verdict.low h2 { color: var(--red); }
-    .verdict.mid h2 { color: var(--blue); }
-    .verdict.high h2 { color: var(--gold); }
-    .verdict p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+    .verdict.low .verdict-icon { background: rgba(181, 74, 74, 0.2); }
+    .verdict.mid .verdict-icon { background: rgba(201, 168, 108, 0.22); }
+    .verdict.high .verdict-icon { background: rgba(250, 246, 240, 0.16); }
+    .verdict.none .verdict-icon { background: rgba(255, 248, 245, 0.1); }
+    .verdict h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--text-on-card); }
+    .verdict.low h2 { color: #F0B4B4; }
+    .verdict.mid h2 { color: var(--gold); }
+    .verdict.high h2 { color: var(--cream); }
+    .verdict p { margin: 0; color: var(--muted-on-card); font-size: 0.92rem; line-height: 1.5; }
     .badge {
       display: none; margin-top: 14px; padding: 16px; border-radius: 18px; text-align: center;
-      background: radial-gradient(circle at 30% 20%, rgba(255,209,102,0.28), transparent 45%),
-                  radial-gradient(circle at 80% 80%, rgba(61,255,160,0.18), transparent 40%), #121a2c;
-      border: 1px solid rgba(255, 209, 102, 0.35);
+      background: var(--bg-inner);
+      border: 1px solid rgba(201, 168, 108, 0.4);
     }
     .badge.show { display: block; animation: pop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1); }
     .medal { font-size: 42px; display: inline-block; animation: spin 4.5s linear infinite; }
     .badge h3 { margin: 8px 0 4px; color: var(--gold); }
-    .badge p { margin: 0; color: var(--muted); }
+    .badge p { margin: 0; color: var(--muted-on-card); }
     @keyframes pop {
       0% { transform: scale(0.6); opacity: 0; }
       70% { transform: scale(1.06); }
@@ -230,20 +293,48 @@
     }
     .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
     .facts { margin-top: 8px; }
-    .fact { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .fact { padding: 10px 0; border-bottom: 1px solid var(--line-on-card); }
     .fact b { display: block; color: var(--gold); font-size: 12px; margin-bottom: 4px; }
-    .fact span { font-size: 14px; line-height: 1.55; word-break: break-word; }
-    .fact a { color: var(--blue); }
+    .fact span { font-size: 14px; line-height: 1.55; word-break: break-word; color: var(--muted-on-card); }
+    .fact a { color: #E8C9A0; }
     .primary {
       margin-top: 12px; width: 100%; border: 0; border-radius: 12px;
       padding: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
-      background: var(--gold); color: #1a1400;
+      background: var(--cream); color: var(--burgundy);
+      box-shadow: 0 4px 12px rgba(128, 0, 32, 0.12);
     }
+    .primary:hover { filter: brightness(0.98); }
     .result-box {
       margin-top: 12px; padding: 12px 14px; border-radius: 14px;
-      background: rgba(61, 255, 160, 0.08); border: 1px dashed rgba(61, 255, 160, 0.3);
-      line-height: 1.65; font-size: 0.95rem; white-space: pre-wrap;
+      background: rgba(250, 246, 240, 0.08); border: 1px dashed rgba(250, 246, 240, 0.28);
+      line-height: 1.65; font-size: 0.95rem; white-space: pre-wrap; color: var(--text-on-card);
     }
+    .comp-rec-wrap {
+      margin-top: 14px; padding: 14px; border-radius: 14px;
+      background: rgba(250, 246, 240, 0.06); border: 1px solid rgba(201, 168, 108, 0.35);
+    }
+    .comp-rec-wrap.hidden { display: none; }
+    .comp-rec-title {
+      margin: 0 0 10px; font-size: 0.98rem; font-weight: 800; color: var(--gold);
+    }
+    .comp-rec-list { display: flex; flex-direction: column; gap: 10px; }
+    .comp-rec-item {
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.12); border: 1px solid rgba(250, 246, 240, 0.12);
+      line-height: 1.55; font-size: 0.92rem; color: var(--text-on-card);
+    }
+    .comp-rec-item b { color: var(--gold); font-size: 0.98rem; }
+    .comp-rec-meta { margin-top: 4px; color: var(--muted-on-card); font-size: 0.85rem; }
+    .comp-rec-item a {
+      display: inline-block; margin-top: 8px; color: var(--gold); font-weight: 700;
+      text-decoration: none; border-bottom: 1px solid rgba(201, 168, 108, 0.45);
+    }
+    .comp-rec-item a:hover { color: #fff; border-bottom-color: #fff; }
+    .comp-award-verdict-high { color: #9fd4a8; font-weight: 700; }
+    .comp-award-verdict-mid { color: var(--gold); font-weight: 700; }
+    .comp-award-verdict-low { color: #e8a8a8; font-weight: 700; }
+    .comp-award-verdict-unknown { color: var(--muted-on-card); font-weight: 700; }
+    .comp-rec-empty { margin: 0; color: var(--muted-on-card); font-size: 0.92rem; line-height: 1.6; }
     .ap-group-title {
       width: 100%; margin: 10px 0 4px; color: var(--gold); font-size: 12px; font-weight: 700;
     }
@@ -254,8 +345,8 @@
     .ap-course.picked { font-weight: 700; }
     .req-banner {
       margin-top: 12px; padding: 14px; border-radius: 14px;
-      background: rgba(255, 209, 102, 0.08); border: 1px solid rgba(255, 209, 102, 0.3);
-      line-height: 1.65; font-size: 0.95rem;
+      background: rgba(250, 246, 240, 0.08); border: 1px solid rgba(201, 168, 108, 0.35);
+      line-height: 1.65; font-size: 0.95rem; color: var(--text-on-card);
     }
     .req-banner b { color: var(--gold); }
     .subcard .target-line { margin-top: 0; font-size: 0.98rem; }
@@ -264,12 +355,30 @@
     .deny-toast {
       display: none; position: fixed; left: 50%; top: 16%; transform: translateX(-50%);
       z-index: 40; max-width: min(92vw, 420px); padding: 14px 16px; border-radius: 14px;
-      background: #3a1520; border: 1px solid var(--red); color: #ffd6dc;
+      background: var(--burgundy); border: 1px solid var(--gold); color: var(--cream);
       font-weight: 700; text-align: center; line-height: 1.5;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 16px 40px rgba(128, 0, 32, 0.28);
     }
     .deny-toast.show { display: block; }
     footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
+    .lang-toggle {
+      border: 2px solid var(--gold); background: var(--cream);
+      color: var(--burgundy); border-radius: 999px; padding: 8px 16px;
+      font-size: 14px; font-weight: 800; cursor: pointer; min-width: 72px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+    .lang-toggle:hover { background: #fff; transform: translateY(-1px); }
+    #viewList > .search,
+    #viewList > .search::placeholder {
+      background: var(--bg-input);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    #viewList > .search::placeholder { color: var(--muted); }
+    #viewHub .target-line,
+    #viewList h1,
+    #viewList .lead { color: inherit; }
+    #hubTitle span { color: var(--burgundy); font-weight: 800; }
     @media (max-width: 480px) {
       h1 { font-size: 1.4rem; }
       .region-grid { grid-template-columns: 1fr; }
@@ -277,10 +386,14 @@
   </style>
 </head>
 <body>
+  <header class="top-bar">
+    <span class="top-brand">HardSoft Compass</span>
+    <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language">🌐 EN</button>
+  </header>
   <div class="wrap">
     <section class="view show" id="viewHome">
-      <div class="eyebrow">升学雷达 · 探头 6</div>
-      <h1>标化 / 软实力定位器</h1>
+      <div class="eyebrow">标化 · 竞赛 · 活动</div>
+      <h1>HardSoft Compass</h1>
       <p class="lead">先选国籍，再选留学地区。点学校时，这个身份申不了会提示。</p>
       <div class="card">
         <p class="target-line">① 你的国籍 / 申请身份</p>
@@ -427,6 +540,8 @@
         <textarea id="compInput" placeholder="IMO&#10;IPhO&#10;辩论"></textarea>
         <button class="primary" id="compBtn">对照这所学校</button>
         <div class="result-box" id="compResult">结果会显示在这里。</div>
+        <div id="compAwardWrap" class="comp-rec-wrap hidden"></div>
+        <div id="compRecommend" class="comp-rec-wrap hidden"></div>
       </section>
     </section>
 
@@ -463,11 +578,305 @@
     const ALEVEL = ["CCC","BCC","BBC","BBB","ABB","AAB","AAA","A*AA","A*A*A","A*A*A*"];
     const IDENTITIES = ["中国大陆", "中国香港", "中国澳门", "中国台湾", "美国", "英国", "加拿大", "新加坡", "澳大利亚", "其他"];
     const REGIONS = [
-      { key: "美国", title: "美国", emoji: "🇺🇸", desc: "看 SAT/ACT 分位比较多" },
-      { key: "英国", title: "英国", emoji: "🇬🇧", desc: "更多看 A-Level / IB / 入学考试" },
-      { key: "香港", title: "中国香港", emoji: "🇭🇰", desc: "国际生常有 SAT 最低线" },
-      { key: "其他", title: "其他留学地区", emoji: "🌏", desc: "新加坡、澳洲、加拿大、欧亚等" }
+      { key: "美国", title: "美国", titleEn: "United States", emoji: "🇺🇸", desc: "看 SAT/ACT 分位比较多", descEn: "SAT/ACT percentiles matter more" },
+      { key: "英国", title: "英国", titleEn: "United Kingdom", emoji: "🇬🇧", desc: "更多看 A-Level / IB / 入学考试", descEn: "A-Level / IB / admissions tests" },
+      { key: "香港", title: "中国香港", titleEn: "Hong Kong", emoji: "🇭🇰", desc: "国际生常有 SAT 最低线", descEn: "Intl students often need SAT minimums" },
+      { key: "其他", title: "其他留学地区", titleEn: "Other regions", emoji: "🌏", desc: "新加坡、澳洲、加拿大、欧亚等", descEn: "Singapore, Australia, Canada, Eurasia, etc." }
     ];
+    let uiLang = localStorage.getItem("hsc-lang") || "zh";
+    const STR = {
+      homeEyebrow: { zh: "标化 · 竞赛 · 活动", en: "Tests · Comps · Activities" },
+      homeLead: { zh: "先选国籍，再选留学地区。点学校时，这个身份申不了会提示。", en: "Pick nationality, then region. Ineligible schools will show a notice." },
+      homeNationTitle: { zh: "① 你的国籍 / 申请身份", en: "① Your nationality / status" },
+      homeNationHint: { zh: "必须先选。后面只按这个身份判断能不能申。", en: "Required. Eligibility is checked against this status." },
+      homeRegionTitle: { zh: "② 留学地区", en: "② Destination region" },
+      homeFooter: { zh: "数据来自 QS2026 Top100。区间和建议都不是录取保证。", en: "Data: QS2026 Top 100. Ranges are guides, not admission guarantees." },
+      backHome: { zh: "← 返回国籍和地区", en: "← Back to home" },
+      backList: { zh: "← 返回学校列表", en: "← Back to school list" },
+      backHub: { zh: "← 返回三个模块", en: "← Back to modules" },
+      modTestsTitle: { zh: "标化", en: "Tests" },
+      modTestsDesc: { zh: "SAT 单独一把尺。AP / A-Level / IB 三个都能对照，不跟国家绑定。托福 / 雅思二选一。", en: "SAT ruler plus AP / A-Level / IB — not tied to country. TOEFL or IELTS." },
+      modCompsTitle: { zh: "竞赛", en: "Competitions" },
+      modCompsDesc: { zh: "先选理科或文科专业，再输入你的竞赛，看这所学校是否点名。", en: "Pick a major track, enter your comps, see if the school mentions them." },
+      modActsTitle: { zh: "活动", en: "Activities" },
+      modActsDesc: { zh: "写下你的活动，对照这所学校的活动重点，给出改进建议。", en: "Describe activities; match this school's focus and get tips." },
+      hubFactsTitle: { zh: "这所学校的公开标准", en: "Published standards for this school" },
+      testsLabel: { zh: "标化", en: "Tests" },
+      testsSysTitle: { zh: "课程体系：按专业对照", en: "Curriculum: compare by major" },
+      testsSysHint: { zh: "点 AP、A-Level 或 IB 都能评估。跟学校在哪个国家无关。该校有原文就对照原文；没有就用这个专业的竞争带。", en: "AP, A-Level, or IB — independent of country. Use school text when available; otherwise major benchmarks." },
+      testsMajorTitle: { zh: "① 选专业", en: "① Choose major" },
+      testsMajorHint: { zh: "先点专业。最低几门、多少分会按「这所学校 × 这个专业」算出来。", en: "Pick a major first. Minimums are computed for this school × major." },
+      trackStem: { zh: "理科", en: "STEM" },
+      trackHum: { zh: "文科", en: "Humanities" },
+      testsReqTitle: { zh: "② 看最低线", en: "② Minimum bar" },
+      otherCoursesTitle: { zh: "其他（自己写）", en: "Other (custom)" },
+      otherCoursesHint: { zh: "列表里没有的课可以写在这里。用逗号一次加多门。", en: "Courses not listed — add here, comma-separated." },
+      addBtn: { zh: "加上", en: "Add" },
+      apDiffHint: { zh: "按你勾的课看：有没有核心课、难不难。勾课会马上更新；也可拖上面的「易 / 中 / 难」尺。", en: "See core coverage and difficulty from picked courses. Drag Easy / Mid / Hard to adjust." },
+      evalTitle: { zh: "⑦ 结论：达标了没有", en: "⑦ Verdict: on track?" },
+      satTitle: { zh: "SAT（单独一列）", en: "SAT (standalone)" },
+      langTitle: { zh: "英语考试（二选一）", en: "English test (pick one)" },
+      compsLabel: { zh: "竞赛", en: "Comps" },
+      compsStep1: { zh: "1. 先选方向", en: "1. Pick track" },
+      compsStep2: { zh: "2. 这所学校更常提到的竞赛", en: "2. Comps this school often mentions" },
+      compsStep3: { zh: "3. 输入你的竞赛", en: "3. Enter your competitions" },
+      compsInputHint: { zh: "用逗号或换行分开，建议写清奖项，例如：USACO金, AMC12+AIME, IPhO省一", en: "Comma/newline separated; include awards, e.g. USACO Gold, AMC12+AIME, IPhO state 1st" },
+      compsBtn: { zh: "对照这所学校", en: "Check against school" },
+      compsResult: { zh: "结果会显示在这里。", en: "Results appear here." },
+      compsRecTitle: { zh: "④ 推荐竞赛（按你的水平 + 该校看重）", en: "④ Recommended comps (your level + school fit)" },
+      compsRecEmpty: { zh: "暂时推不出合适的下一档竞赛。试试把已有成绩写清楚（如 USACO 金、AMC12、省一）。", en: "No strong next-step comps yet. Add detail like USACO Gold, AMC 12, regional award." },
+      compsRecYourLevel: { zh: "估测水平", en: "Est. level" },
+      compsRecReasonSchool: { zh: "该校公开资料里常提到", en: "Often mentioned by this school" },
+      compsRecReasonMajor: { zh: "和你选的专业对口", en: "Matches your major" },
+      compsRecReasonNext: { zh: "适合你当前水平的下一档", en: "Good next step at your level" },
+      compsRecReasonStretch: { zh: "略高一档，可当作冲刺目标", en: "Slightly above — good stretch goal" },
+      compsRecReasonSolid: { zh: "同级巩固，加深含金量", en: "Same tier — build depth" },
+      compsRecReasonExplore: { zh: "该校/专业相关，值得了解", en: "Related — worth exploring" },
+      compsRecOfficial: { zh: "官网 →", en: "Official site →" },
+      compsLevel1: { zh: "入门", en: "Entry" },
+      compsLevel2: { zh: "区域", en: "Regional" },
+      compsLevel3: { zh: "全国", en: "National" },
+      compsLevel4: { zh: "顶尖/国家队", en: "Elite / team" },
+      compsLevel5: { zh: "国际", en: "International" },
+      compsAwardTitle: { zh: "③ 该校奖项要求（对照你输入的竞赛）", en: "③ School award bar (your comps)" },
+      compsAwardYour: { zh: "你的奖项", en: "Your award" },
+      compsAwardNeed: { zh: "该校参考要求", en: "School reference bar" },
+      compsAwardSchoolNote: { zh: "该校原文", en: "School source" },
+      compsAwardVerdictHigh: { zh: "判定：达到或超过参考线", en: "Verdict: at or above reference bar" },
+      compsAwardVerdictMid: { zh: "判定：接近参考线，可再冲一档", en: "Verdict: close — aim one tier higher" },
+      compsAwardVerdictLow: { zh: "判定：低于参考线，需更高奖项或更强专业关联", en: "Verdict: below bar — need higher award or stronger major link" },
+      compsAwardVerdictUnknown: { zh: "判定：请写明具体奖项（如 USACO 金、省一、决赛）", en: "Verdict: specify award (e.g. USACO Gold, state 1st, finals)" },
+      compsAwardNoComp: { zh: "未识别竞赛名，无法对照奖项要求。", en: "Comp not recognized — cannot match award bar." },
+      compsAwardBandTop15: { zh: "顶尖档（QS 约前 15）", en: "Top tier (QS ~top 15)" },
+      compsAwardBandTop30: { zh: "高选档（QS 约前 30）", en: "Highly selective (QS ~top 30)" },
+      compsAwardBandTop50: { zh: "竞争档（QS 约前 50）", en: "Competitive (QS ~top 50)" },
+      compsAwardBandDefault: { zh: "一般竞争档", en: "General competitive" },
+      actsLabel: { zh: "活动", en: "Activities" },
+      actsLead: { zh: "把活动写清楚：你做了什么、持续多久、你的角色、结果。审核会对照这所学校数据库里的「活动重点」。", en: "Describe what you did, duration, role, and outcomes. Matched against this school's activity focus." },
+      actsBtn: { zh: "审核这份活动", en: "Review activities" },
+      actBadgeTitle: { zh: "很贴这所学校", en: "Strong fit for this school" },
+      actBadgeDesc: { zh: "你的活动方向和该校公开的活动重点重合度比较高。", en: "Your activities align well with this school's published focus." },
+      actsResult: { zh: "建议会显示在这里。", en: "Suggestions appear here." },
+      actsDisclaimer: { zh: "这是本地对照审核：用该校「活动重点 / 竞赛 / 备注」当提示词，不联网、也不是聊天大模型。适合先改方向，不能当成招生官意见。", en: "Local keyword review only — not AI or admissions officer advice." },
+      searchSchoolPh: { zh: "搜中文名 / 英文名", en: "Search Chinese or English name" },
+      searchMajorPh: { zh: "搜索专业，例如：计算机、医学、历史", en: "Search major, e.g. CS, medicine, history" },
+      searchMajorPh2: { zh: "搜索专业，例如：计算机、历史、经济", en: "Search major, e.g. CS, history, economics" },
+      searchCoursePh: { zh: "搜科目，例如：Math、Physics、History", en: "Search course, e.g. Math, Physics" },
+      otherCoursePh: { zh: "自己写课名", en: "Custom course name" },
+      compsInputPh: { zh: "IMO\nIPhO\n辩论", en: "IMO\nIPhO\nDebate" },
+      actsInputPh: { zh: "例如：高一到高三负责学校机器人社…", en: "e.g. Led robotics club G9–12, built line-following robot…" },
+      hubTarget: { zh: "目标校", en: "Target" },
+      schoolsSuffix: { zh: " 所", en: " schools" },
+      youAreHere: { zh: "你在这", en: "You" },
+      noRange: { zh: "暂无统一区间", en: "No unified range" },
+      noRangeTitle: { zh: "没法按统一区间判定", en: "Cannot judge by unified range" },
+      noRangeDesc: { zh: "请看上面的公开文字，按专业/课程对照。", en: "See published text above; compare by major/course." },
+      rulerLow: { zh: "偏低", en: "Low" },
+      rulerMid: { zh: "够得着", en: "In range" },
+      rulerHigh: { zh: "稳了", en: "Strong" },
+      rulerLowD: { zh: "离下沿还差 ", en: "Below range by " },
+      rulerMidD: { zh: "已经踩进公开竞争带。", en: "Within the published competitive band." },
+      rulerHighD: { zh: "高于上沿 ", en: "Above range by " },
+      badgeOk: { zh: "达标！", en: "On target!" },
+      badgeOkD: { zh: "你已经进入这所学校公开的竞争带。", en: "You are within this school's published band." },
+      diffEasy: { zh: "易", en: "Easy" },
+      diffMid: { zh: "中", en: "Mid" },
+      diffHard: { zh: "难", en: "Hard" },
+      diffEasyT: { zh: "偏易", en: "Easier" },
+      diffMidT: { zh: "中等", en: "Moderate" },
+      diffHardT: { zh: "偏难", en: "Harder" },
+      diffEasyD: { zh: "课偏简单或水课偏多，冲名校说服力不够。", en: "Easier or filler courses — weak for top schools." },
+      diffMidD: { zh: "难度适中，再补专业核心课会更稳。", en: "Moderate — add more core major courses." },
+      diffHardD: { zh: "选课够硬，对名校更有说服力。", en: "Rigorous lineup — stronger for top schools." },
+      diffHardBadge: { zh: "选课够硬！", en: "Rigorous courses!" },
+      diffHardBadgeD: { zh: "难度档到「难」，对冲刺名校更有说服力。", en: "Hard tier — good for reaching top schools." },
+      diffHint: { zh: "左易 → 右难。勾课会自动估一档，也可自己拖；黄色「你在这」和底下图标会跟着变。", en: "Easy ← → Hard. Picking courses auto-estimates; drag to adjust. Marker and icons follow." },
+      currentPrefix: { zh: "当前：", en: "Now: " },
+      sourcesLabel: { zh: "数据来源", en: "Sources" },
+      denyNationFirst: { zh: "请先填写国籍", en: "Please select nationality first" },
+      denyBlocked: { zh: "你的国籍不可申请该校", en: "Your status cannot apply to this school" },
+      nationEmpty: { zh: "还没选国籍。", en: "No nationality selected." },
+      reqBannerEmpty: { zh: "选一个专业后，这里会写最少几门、多少分。", en: "Pick a major to see minimum courses and scores." },
+      evalEmptyTitle: { zh: "按 ① 到 ⑤ 做完，这里出结论", en: "Complete steps ①–⑤ for verdict" },
+      evalEmptyDesc: { zh: "分别看：门数够不够、分数达不达标、选课难不难。", en: "Checks count, scores, and course difficulty." },
+      togetherEmpty: { zh: "门数、分数、选课难度会汇总在这里。", en: "Count, scores, and difficulty summary here." },
+      apDiffEmptyTitle: { zh: "还没勾课", en: "No courses picked" },
+      apDiffEmptyDesc: { zh: "先在上面勾 AP。", en: "Pick AP courses above." },
+      actEmptyTitle: { zh: "还没审核", en: "Not reviewed yet" },
+      actEmptyDesc: { zh: "写完点按钮。", en: "Write something, then tap review." },
+      textOrDash: { zh: "未统一公开 / 按专业", en: "Not published / varies by major" },
+      schoolRawPrefix: { zh: "该校原文：", en: "School text: " },
+      langRawPrefix: { zh: "该校原文：", en: "School text: " },
+      blockedTag: { zh: " · 此身份不可申", en: " · Not eligible" },
+      listEmpty: { zh: "没有找到匹配的学校。", en: "No matching schools." },
+      listDefaultLead: { zh: "点学校名字，进入三个模块。", en: "Tap a school to open three modules." },
+      listLeadTpl: { zh: "当前身份：", en: "Status: " },
+      listLeadSuffix: { zh: "。灰色学校点了会提示不可申请。", en: ". Gray schools are not eligible." },
+      nationHintTpl: { zh: "当前身份：", en: "Status: " },
+      nationHintSuffix: { zh: "。下面选地区，再点学校。", en: ". Pick a region, then a school." },
+      coreTag: { zh: " · 核心", en: " · Core" },
+      hardTag: { zh: " · 难", en: " · Hard" },
+      easyTag: { zh: " · 易", en: " · Easy" },
+      otherRemove: { zh: " · 其他 ×", en: " · Other ×" },
+      noCustomCourses: { zh: "还没有自填科目。", en: "No custom courses yet." },
+      goldCoreHint: { zh: "金色边 = 这个专业的核心课。", en: "Gold edge = core for this major." },
+      majorHintEmpty: { zh: "点一个专业，再看这所学校点名的竞赛。", en: "Pick a major to see comps this school mentions." },
+      apCountZero: { zh: "现在 0 门", en: "0 courses now" }
+    };
+    const IDENTITY_EN = {
+      "中国大陆": "Mainland China", "中国香港": "Hong Kong", "中国澳门": "Macau", "中国台湾": "Taiwan",
+      "美国": "United States", "英国": "United Kingdom", "加拿大": "Canada", "新加坡": "Singapore",
+      "澳大利亚": "Australia", "其他": "Other"
+    };
+    const MAJOR_EN = {
+      "计算机 / AI": "CS / AI", "电子 / 电气工程": "Electrical Engineering", "机械工程": "Mechanical Engineering",
+      "数学": "Mathematics", "物理": "Physics", "化学": "Chemistry", "生物 / 生命科学": "Biology / Life Sciences",
+      "医学预科": "Pre-med", "工程综合": "Engineering (general)", "经济（定量）": "Quantitative Economics",
+      "历史": "History", "英语 / 文学": "English / Literature", "政治 / PPE": "Politics / PPE", "法律": "Law",
+      "哲学": "Philosophy", "传媒": "Media", "国际关系": "International Relations", "商科 / 金融": "Business / Finance",
+      "心理": "Psychology", "艺术 / 设计": "Arts / Design"
+    };
+    const FACT_LABELS = {
+      zh: ["QS2026 名次", "板块", "国家 / 地区", "SAT 公开 / 要求", "SAT 建议目标", "ACT 公开 / 要求", "ACT 建议目标", "AP", "A-Level", "IB", "TOEFL", "IELTS", "GPA / 学术", "申请 / 录取数据", "软实力 / 活动重点", "竞赛重点", "关键备注", "证据等级", "最后核查", "数据来源"],
+      en: ["QS2026 rank", "Region", "Country / area", "SAT published", "SAT target", "ACT published", "ACT target", "AP", "A-Level", "IB", "TOEFL", "IELTS", "GPA / academics", "Selectivity", "Activities focus", "Competitions", "Notes", "Evidence", "Last checked", "Sources"]
+    };
+    const GROUP_EN = {
+      "数学与计算机": "Math & CS", "科学": "Sciences", "英语": "English",
+      "历史与社会科学": "History & Social Sciences", "世界语言": "World Languages",
+      "艺术": "Arts", "Capstone": "Capstone", "人文社科": "Humanities & Social Sciences",
+      "语言与文学": "Languages & Literature", "其他": "Other",
+      "第1组 语言A": "Group 1 Language A", "第2组 语言习得": "Group 2 Language Acquisition",
+      "第3组 个人与社会": "Group 3 Individuals & Societies", "第3/4组": "Group 3/4",
+      "第4组 科学": "Group 4 Sciences", "第5组 数学": "Group 5 Mathematics", "第6组 艺术": "Group 6 Arts"
+    };
+    function t(key) { return (STR[key] && STR[key][uiLang]) || (STR[key] && STR[key].zh) || key; }
+    function L(zh, en) { return uiLang === "en" ? en : zh; }
+    function identityLabel(name) { return uiLang === "en" ? (IDENTITY_EN[name] || name) : name; }
+    function majorLabel(name) { return uiLang === "en" ? (MAJOR_EN[name] || name) : name; }
+    function schoolName(s) { return uiLang === "en" ? s.nameEn : s.nameZh; }
+    function groupLabel(g) { return uiLang === "en" ? (GROUP_EN[g] || g) : g; }
+    function uPts() { return L(" 分", " pts"); }
+    function uCourses() { return L(" 门", " courses"); }
+    function uTier() { return L(" 档", " tier"); }
+    function applyStaticLang() {
+      document.documentElement.lang = uiLang === "en" ? "en" : "zh-CN";
+      document.getElementById("langToggle").textContent = uiLang === "en" ? "🌐 中文" : "🌐 EN";
+      document.getElementById("langToggle").setAttribute("aria-label", uiLang === "en" ? "Switch to Chinese" : "Switch to English");
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      const set = (sel, key) => { const el = typeof sel === "string" ? document.getElementById(sel) : sel; if (el) el.textContent = t(key); };
+      set("backHome", "backHome");
+      set("backList", "backList");
+      ["backHub1", "backHub2", "backHub3"].forEach((id) => set(id, "backHub"));
+      const home = views.home;
+      set(home.querySelector(".eyebrow"), "homeEyebrow");
+      set(home.querySelector(".lead"), "homeLead");
+      set(home.querySelectorAll(".target-line")[0], "homeNationTitle");
+      set(home.querySelectorAll(".hint")[0], "homeNationHint");
+      set(home.querySelectorAll(".target-line")[1], "homeRegionTitle");
+      set(home.querySelector("footer"), "homeFooter");
+      document.querySelectorAll(".module-card").forEach((card) => {
+        const mod = card.dataset.mod;
+        if (mod === "tests") { card.querySelector("h2").textContent = t("modTestsTitle"); card.querySelector("p").textContent = t("modTestsDesc"); }
+        if (mod === "comps") { card.querySelector("h2").textContent = t("modCompsTitle"); card.querySelector("p").textContent = t("modCompsDesc"); }
+        if (mod === "acts") { card.querySelector("h2").textContent = t("modActsTitle"); card.querySelector("p").textContent = t("modActsDesc"); }
+      });
+      set(document.querySelector("#viewHub .card .target-line"), "hubFactsTitle");
+      const tests = views.tests;
+      const testsSchoolName = document.getElementById("testsSchool") ? document.getElementById("testsSchool").textContent : "";
+      tests.querySelector(".target-line").innerHTML = `${t("testsLabel")} · <span id="testsSchool">${testsSchoolName}</span>`;
+      set(tests.querySelectorAll(".target-line")[1], "testsSysTitle");
+      set(tests.querySelector(".hint"), "testsSysHint");
+      set(tests.querySelectorAll(".target-line")[2], "testsMajorTitle");
+      set(tests.querySelectorAll(".hint")[1], "testsMajorHint");
+      set(tests.querySelectorAll(".target-line")[3], "testsReqTitle");
+      set(document.getElementById("apPickWrap").querySelector(".target-line[style]"), "otherCoursesTitle");
+      const apOtherHint = document.getElementById("apPickWrap") && document.getElementById("apPickWrap").querySelectorAll(".hint")[1];
+      if (apOtherHint) apOtherHint.textContent = t("otherCoursesHint");
+      set("apOtherBtn", "addBtn");
+      const apDiffHint = document.getElementById("apDiffWrap") && document.getElementById("apDiffWrap").querySelector(".hint");
+      if (apDiffHint) apDiffHint.textContent = t("apDiffHint");
+      set(tests.querySelectorAll(".target-line")[4], "evalTitle");
+      set(tests.querySelectorAll(".card")[1].querySelector(".target-line"), "satTitle");
+      set(tests.querySelectorAll(".card")[2].querySelector(".target-line"), "langTitle");
+      document.querySelectorAll("[data-test-track='理科'], [data-track='理科']").forEach((el) => { el.textContent = t("trackStem"); });
+      document.querySelectorAll("[data-test-track='文科'], [data-track='文科']").forEach((el) => { el.textContent = t("trackHum"); });
+      const comps = views.comps;
+      const compsSchoolName = document.getElementById("compsSchool") ? document.getElementById("compsSchool").textContent : "";
+      comps.querySelector(".target-line").innerHTML = `${t("compsLabel")} · <span id="compsSchool">${compsSchoolName}</span>`;
+      set(comps.querySelectorAll(".target-line")[1], "compsStep1");
+      set(comps.querySelectorAll(".target-line")[2], "compsStep2");
+      set(comps.querySelectorAll(".target-line")[3], "compsStep3");
+      set(comps.querySelectorAll(".hint")[0], "compsInputHint");
+      set("compBtn", "compsBtn");
+      if (!document.getElementById("compResult").dataset.dynamic) set("compResult", "compsResult");
+      const acts = views.acts;
+      const actsSchoolName = document.getElementById("actsSchool") ? document.getElementById("actsSchool").textContent : "";
+      acts.querySelector(".target-line").innerHTML = `${t("actsLabel")} · <span id="actsSchool">${actsSchoolName}</span>`;
+      set(acts.querySelector(".lead"), "actsLead");
+      set("actBtn", "actsBtn");
+      set(document.querySelector("#actBadge h3"), "actBadgeTitle");
+      set(document.querySelector("#actBadge p"), "actBadgeDesc");
+      if (!document.getElementById("actResult").dataset.dynamic) set("actResult", "actsResult");
+      set(acts.querySelectorAll(".hint")[1], "actsDisclaimer");
+      const ph = {
+        searchBox: "searchSchoolPh", testsMajorSearch: "searchMajorPh", majorSearch: "searchMajorPh2",
+        courseSearch: "searchCoursePh", apOtherInput: "otherCoursePh", compInput: "compsInputPh", actInput: "actsInputPh"
+      };
+      Object.entries(ph).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.placeholder = t(key); });
+      if (!document.getElementById("reqBanner").dataset.dynamic) set("reqBanner", "reqBannerEmpty");
+      if (!document.getElementById("pickedSummary").dataset.dynamic) set("pickedSummary", L("还没选课。", "No courses picked."));
+      if (!document.getElementById("currEvalTitle").dataset.dynamic) {
+        set("currEvalTitle", "evalEmptyTitle");
+        set("currEvalDesc", "evalEmptyDesc");
+        set("currTogether", "togetherEmpty");
+      }
+      if (!document.getElementById("apDiffTitle").dataset.dynamic) {
+        set("apDiffTitle", "apDiffEmptyTitle");
+        set("apDiffDesc", "apDiffEmptyDesc");
+      }
+      if (!document.getElementById("actTitle").dataset.dynamic) {
+        set("actTitle", "actEmptyTitle");
+        set("actDesc", "actEmptyDesc");
+      }
+      const majorHintEl = document.getElementById("majorHint");
+      if (majorHintEl && !currentMajor) majorHintEl.textContent = t("majorHintEmpty");
+      if (views.tests.classList.contains("show") && currentSchool) refreshTests(false);
+    }
+    function refreshDynamicUI() {
+      renderHome();
+      if (views.list.classList.contains("show") && currentRegion) openList(currentRegion);
+      else if (views.hub.classList.contains("show") && currentSchool) refreshHub();
+      else if (views.tests.classList.contains("show") && currentSchool) refreshTests(false);
+      else if (views.comps.classList.contains("show") && currentSchool) {
+        renderMajors();
+        updateCompSchoolBox();
+        document.getElementById("compsSchool").textContent = schoolName(currentSchool);
+        if (document.getElementById("compInput").value.trim()) reviewComps();
+        else hideCompRecommendations();
+      }
+      else if (views.acts.classList.contains("show") && currentSchool) {
+        refreshActsView();
+        if (document.getElementById("actInput").value.trim().length >= 12) reviewAct();
+      }
+    }
+    function setLang(next) {
+      uiLang = next === "en" ? "en" : "zh";
+      localStorage.setItem("hsc-lang", uiLang);
+      applyStaticLang();
+      refreshDynamicUI();
+    }
+    function refreshHub() {
+      if (!currentSchool) return;
+      document.getElementById("hubTitle").innerHTML = `${t("hubTarget")} <span>${escapeHtml(schoolName(currentSchool))}</span> · QS ${currentSchool.qs}`;
+      document.getElementById("hubEn").textContent = currentSchool.nameEn;
+      fillFacts(currentSchool);
+    }
+    function refreshActsView() {
+      if (!currentSchool) return;
+      document.getElementById("actsSchool").textContent = schoolName(currentSchool);
+      document.getElementById("actFocus").textContent = L("该校活动重点（原文）：", "Activity focus (source): ") + textOrDash(currentSchool.activities);
+    }
     const MAJORS = [
       { track: "理科", name: "计算机 / AI", keys: "cs ai computing informatics programming coding 计算机 编程 人工智能 io ioi usaco" },
       { track: "理科", name: "电子 / 电气工程", keys: "electrical electronic engineering 电子 电气 robotics 机器人" },
@@ -673,24 +1082,318 @@
     let customAL = [];
     let pickedIB = {};
     let customIB = [];
-    const COMP_BANK = [
-      { name: "IMO", aliases: ["imo", "国际数学奥林匹克", "数学奥赛"] },
-      { name: "IPhO", aliases: ["ipho", "国际物理奥林匹克", "物理奥赛"] },
-      { name: "IChO", aliases: ["icho", "国际化学奥林匹克", "化学奥赛"] },
-      { name: "IBO", aliases: ["ibo", "国际生物奥林匹克", "生物奥赛"] },
-      { name: "IOI", aliases: ["ioi", "信息学奥赛", "noi"] },
-      { name: "IOAI", aliases: ["ioai", "国际人工智能奥林匹克", "ai olympiad"] },
-      { name: "USACO", aliases: ["usaco"] },
-      { name: "ISEF", aliases: ["isef", "intel isef", "再生赛", "regeneron"] },
-      { name: "STS", aliases: ["sts", "regeneron sts"] },
-      { name: "AMC/AIME", aliases: ["amc", "aime", "amc12", "usamo"] },
-      { name: "Kaggle", aliases: ["kaggle", "grandmaster"] },
-      { name: "机器人", aliases: ["robotics", "frc", "vex", "igem", "机器人"] },
-      { name: "辩论", aliases: ["debate", "wsc", "辩论", "模联", "mun", "nsda"] },
-      { name: "论文 / 写作", aliases: ["essay", "writing", "论文", "写作", "john locke", "johnlocke", "scholastic"] },
-      { name: "英国学科赛", aliases: ["bmo", "bpho", "ukcho", "epq"] },
-      { name: "经济竞赛", aliases: ["economics", "nec", "ieo", "经济"] }
+    const COMP_CATALOG = [
+      { id: "amc", name: "AMC 10/12", nameZh: "美国数学竞赛 AMC", field: "math", level: 2,
+        url: "https://maa.org/math-competitions/amc-10-12",
+        aliases: ["amc", "amc8", "amc10", "amc12", "美国数学竞赛"],
+        majorKeys: ["math", "amc", "aime", "imo", "econometrics"] },
+      { id: "aime", name: "AIME", nameZh: "美国数学邀请赛", field: "math", level: 3,
+        url: "https://maa.org/math-competitions/aime",
+        aliases: ["aime", "美国数学邀请赛"],
+        majorKeys: ["math", "amc", "aime", "imo"] },
+      { id: "usamo", name: "USAMO / USA(J)MO", nameZh: "美国数学奥林匹克", field: "math", level: 4,
+        url: "https://maa.org/math-competitions/usamo",
+        aliases: ["usamo", "usa(j)mo", "usajmo"],
+        majorKeys: ["math", "imo", "amc", "aime"] },
+      { id: "imo", name: "IMO", nameZh: "国际数学奥林匹克", field: "math", level: 5,
+        url: "https://www.imo-official.org/",
+        aliases: ["imo", "国际数学奥林匹克", "数学奥赛"],
+        majorKeys: ["math", "imo", "amc", "aime"] },
+      { id: "bmo", name: "BMO / UKMT", nameZh: "英国数学奥林匹克", field: "math", level: 3,
+        url: "https://www.bmoc.maths.org/",
+        aliases: ["bmo", "ukmt", "英国数学"],
+        majorKeys: ["math", "bmo"] },
+      { id: "usaco", name: "USACO", nameZh: "美国计算机奥林匹克", field: "cs", level: 3,
+        url: "https://usaco.org/",
+        aliases: ["usaco", "美国计算机奥赛", "计算机奥赛"],
+        majorKeys: ["usaco", "ioi", "cs", "ai", "computing", "programming", "coding", "ioai"] },
+      { id: "ioi", name: "IOI", nameZh: "国际信息学奥林匹克", field: "cs", level: 5,
+        url: "https://ioinformatics.org/",
+        aliases: ["ioi", "信息学奥赛", "noi", "noip"],
+        majorKeys: ["ioi", "usaco", "cs", "ai", "computing", "programming"] },
+      { id: "ioai", name: "IOAI", nameZh: "国际人工智能奥林匹克", field: "cs", level: 5,
+        url: "https://ioai-official.org/",
+        aliases: ["ioai", "国际人工智能奥林匹克", "ai olympiad"],
+        majorKeys: ["ioai", "ai", "cs", "computing", "kaggle"] },
+      { id: "kaggle", name: "Kaggle", nameZh: "Kaggle 数据科学赛", field: "cs", level: 3,
+        url: "https://www.kaggle.com/",
+        aliases: ["kaggle", "grandmaster", "数据科学"],
+        majorKeys: ["kaggle", "cs", "ai", "econometrics"] },
+      { id: "acsl", name: "ACSL", nameZh: "美国计算机科学联赛", field: "cs", level: 2,
+        url: "https://www.acsl.org/",
+        aliases: ["acsl"],
+        majorKeys: ["cs", "computing", "programming", "usaco"] },
+      { id: "usapho", name: "USAPhO / F=ma", nameZh: "美国物理奥林匹克", field: "physics", level: 4,
+        url: "https://www.aapt.org/Programs/contests/olympiad.cfm",
+        aliases: ["usapho", "f=ma", "fma", "物理奥赛", "美国物理奥赛"],
+        majorKeys: ["physics", "ipho", "bpho"] },
+      { id: "ipho", name: "IPhO", nameZh: "国际物理奥林匹克", field: "physics", level: 5,
+        url: "https://www.ipho-new.org/",
+        aliases: ["ipho", "国际物理奥林匹克", "物理奥赛"],
+        majorKeys: ["physics", "ipho", "bpho"] },
+      { id: "bpho", name: "BPhO", nameZh: "英国物理奥林匹克", field: "physics", level: 3,
+        url: "https://www.bpho.org.uk/",
+        aliases: ["bpho", "英国物理奥赛"],
+        majorKeys: ["physics", "bpho", "ipho"] },
+      { id: "usnco", name: "USNCO", nameZh: "美国化学奥林匹克", field: "chemistry", level: 4,
+        url: "https://www.acs.org/education/students/highschool/olympiad.html",
+        aliases: ["usnco", "化学奥赛", "美国化学奥赛"],
+        majorKeys: ["chemistry", "icho", "ukcho"] },
+      { id: "icho", name: "IChO", nameZh: "国际化学奥林匹克", field: "chemistry", level: 5,
+        url: "https://www.icho.sk/",
+        aliases: ["icho", "国际化学奥林匹克", "化学奥赛"],
+        majorKeys: ["chemistry", "icho", "ukcho"] },
+      { id: "ukcho", name: "UKChO", nameZh: "英国化学奥林匹克", field: "chemistry", level: 3,
+        url: "https://www.rsc.org/education-students/",
+        aliases: ["ukcho", "英国化学奥赛"],
+        majorKeys: ["chemistry", "ukcho", "icho"] },
+      { id: "usabo", name: "USABO", nameZh: "美国生物奥林匹克", field: "biology", level: 4,
+        url: "https://www.usabo-trc.org/",
+        aliases: ["usabo", "生物奥赛", "美国生物奥赛"],
+        majorKeys: ["biology", "ibo", "life", "medicine", "biomedical"] },
+      { id: "ibo", name: "IBO", nameZh: "国际生物奥林匹克", field: "biology", level: 5,
+        url: "https://www.ibo-info.org/",
+        aliases: ["ibo", "国际生物奥林匹克", "生物奥赛"],
+        majorKeys: ["biology", "ibo", "life", "medicine"] },
+      { id: "isef", name: "ISEF", nameZh: "国际科学与工程大奖赛", field: "engineering", level: 4,
+        url: "https://www.societyforscience.org/isef/",
+        aliases: ["isef", "intel isef", "再生赛", "regeneron", "科学与工程"],
+        majorKeys: ["isef", "engineering", "robotics", "science", "research"] },
+      { id: "sts", name: "Regeneron STS", nameZh: "再生元 STS 科学天才奖", field: "engineering", level: 5,
+        url: "https://www.societyforscience.org/regeneron-sts/",
+        aliases: ["sts", "regeneron sts", "科学 talent"],
+        majorKeys: ["isef", "engineering", "science", "research", "biology", "physics"] },
+      { id: "frc", name: "FRC", nameZh: "FIRST 机器人竞赛", field: "robotics", level: 3,
+        url: "https://www.firstinspires.org/robotics/frc",
+        aliases: ["frc", "first robotics", "first"],
+        majorKeys: ["robotics", "frc", "vex", "engineering", "mechanical"] },
+      { id: "vex", name: "VEX Robotics", nameZh: "VEX 机器人竞赛", field: "robotics", level: 2,
+        url: "https://www.vexrobotics.com/competition",
+        aliases: ["vex", "vex robotics"],
+        majorKeys: ["robotics", "vex", "frc", "engineering"] },
+      { id: "igem", name: "iGEM", nameZh: "国际基因工程机器大赛", field: "robotics", level: 4,
+        url: "https://igem.org/",
+        aliases: ["igem"],
+        majorKeys: ["igem", "biology", "engineering", "robotics", "life"] },
+      { id: "nsda", name: "NSDA / Speech & Debate", nameZh: "全美演讲与辩论", field: "debate", level: 3,
+        url: "https://www.speechanddebate.org/",
+        aliases: ["nsda", "speech and debate", "辩论", "英语辩论", "public forum", "policy debate"],
+        majorKeys: ["debate", "mun", "wsc", "politics", "law", "international"] },
+      { id: "mun", name: "Model UN", nameZh: "模拟联合国", field: "debate", level: 2,
+        url: "https://www.un.org/en/mun",
+        aliases: ["mun", "模联", "模拟联合国"],
+        majorKeys: ["mun", "debate", "politics", "international", "law"] },
+      { id: "wsc", name: "World Scholar's Cup", nameZh: "世界学者杯", field: "debate", level: 2,
+        url: "https://www.scholarscup.org/",
+        aliases: ["wsc", "world scholar", "学者杯"],
+        majorKeys: ["wsc", "debate", "writing", "history"] },
+      { id: "scholastic", name: "Scholastic Art & Writing", nameZh: "学乐艺术和写作奖", field: "writing", level: 3,
+        url: "https://www.artandwriting.org/",
+        aliases: ["scholastic", "学乐", "艺术和写作奖"],
+        majorKeys: ["writing", "essay", "arts", "media", "english", "literature"] },
+      { id: "johnlocke", name: "John Locke Essay", nameZh: "约翰·洛克论文奖", field: "writing", level: 3,
+        url: "https://www.johnlockeinstitute.com/essay-competition",
+        aliases: ["john locke", "johnlocke", "洛克论文"],
+        majorKeys: ["essay", "writing", "philosophy", "politics", "history", "law"] },
+      { id: "nec", name: "NEC", nameZh: "全美经济学挑战赛", field: "economics", level: 2,
+        url: "https://www.national-economic-challenge.com/",
+        aliases: ["nec", "经济竞赛", "经济学挑战"],
+        majorKeys: ["economics", "nec", "ieo", "business", "finance"] },
+      { id: "ieo", name: "IEO", nameZh: "国际经济学奥林匹克", field: "economics", level: 4,
+        url: "https://www.ieo-official.org/",
+        aliases: ["ieo", "国际经济学奥赛"],
+        majorKeys: ["economics", "ieo", "nec", "econometrics"] },
+      { id: "epq", name: "EPQ", nameZh: "英国 EPQ 扩展项目", field: "writing", level: 2,
+        url: "https://www.aqa.org.uk/subjects/projects/EPQ",
+        aliases: ["epq"],
+        majorKeys: ["epq", "essay", "research", "writing", "bmo", "ukcho"] }
     ];
+    const COMP_BANK = COMP_CATALOG;
+    const COMP_AWARD_BARS = {
+      usaco: {
+        top15: { zh: "Platinum，或 Gold + 与专业强相关的项目/科研", en: "Platinum, or Gold + strong major-linked project/research" },
+        top30: { zh: "Gold 及以上", en: "Gold or above" },
+        top50: { zh: "Gold / Silver + 清晰成果说明", en: "Gold/Silver with clear outcomes" },
+        default: { zh: "Silver 以上或长期稳定参赛记录", en: "Silver+ or consistent track record" }
+      },
+      ioi: {
+        top15: { zh: "国家队 / 国际奖牌", en: "National team / intl medal" },
+        top30: { zh: "省队 / 全国金牌 / USACO Platinum", en: "Provincial team / national gold / USACO Platinum" },
+        top50: { zh: "USACO Gold+ / 全国赛前列", en: "USACO Gold+ / strong national result" },
+        default: { zh: "USACO Silver+ 或同等编程竞赛成绩", en: "USACO Silver+ or equivalent" }
+      },
+      imo: {
+        top15: { zh: "IMO 奖牌 / 国家队", en: "IMO medal / national team" },
+        top30: { zh: "国家队 / USAMO / 全国金牌", en: "National team / USAMO / national gold" },
+        top50: { zh: "AIME 高分 / 省队 / 全国赛前列", en: "Strong AIME / provincial team / national top" },
+        default: { zh: "AIME 晋级或 AMC12 顶尖成绩", en: "AIME qual or top AMC12" }
+      },
+      aime: {
+        top15: { zh: "高分 AIME + USAMO / 国家队方向", en: "High AIME + USAMO / team track" },
+        top30: { zh: "AIME 稳定高分", en: "Consistently high AIME" },
+        top50: { zh: "AIME 晋级 + 较好分数", en: "AIME qual with solid score" },
+        default: { zh: "AMC12 晋级 AIME", en: "AMC12 → AIME qual" }
+      },
+      amc: {
+        top15: { zh: "AIME 晋级 + 高分 / USAMO 方向", en: "AIME qual + high score / USAMO track" },
+        top30: { zh: "AIME 晋级", en: "AIME qualification" },
+        top50: { zh: "AMC12 前 5% 左右", en: "AMC12 ~ top 5%" },
+        default: { zh: "AMC12 良好成绩", en: "Solid AMC12 score" }
+      },
+      ipho: {
+        top15: { zh: "IPhO 奖牌 / 国家队", en: "IPhO medal / national team" },
+        top30: { zh: "USAPhO / 全国金牌 / BPhO 高奖", en: "USAPhO / national gold / strong BPhO" },
+        top50: { zh: "USAPhO Camp / BPhO Round 2", en: "USAPhO camp / BPhO Round 2" },
+        default: { zh: "F=ma 高分 / 物理竞赛省赛前列", en: "Strong F=ma / top provincial physics" }
+      },
+      icho: {
+        top15: { zh: "IChO 奖牌 / 国家队", en: "IChO medal / national team" },
+        top30: { zh: "USNCO Camp / UKChO 高奖", en: "USNCO camp / strong UKChO" },
+        top50: { zh: "全国化学奥赛省队 / 决赛", en: "National chem olympiad finals" },
+        default: { zh: "省赛一等奖或同等", en: "Provincial 1st or equivalent" }
+      },
+      ibo: {
+        top15: { zh: "IBO 奖牌 / 国家队", en: "IBO medal / national team" },
+        top30: { zh: "USABO Camp / 全国金牌", en: "USABO camp / national gold" },
+        top50: { zh: "全国生物奥赛决赛", en: "National biology olympiad finals" },
+        default: { zh: "省赛前列", en: "Strong provincial result" }
+      },
+      isef: {
+        top15: { zh: "ISEF Grand Award / Best of Category", en: "ISEF Grand Award / Best of Category" },
+        top30: { zh: "ISEF 类别高奖 / Regeneron STS 入围", en: "ISEF top category / STS semifinalist+" },
+        top50: { zh: "ISEF 入围 / 地区/州级最高奖", en: "ISEF qual / top regional award" },
+        default: { zh: "地区赛高奖 + 完整科研叙事", en: "Regional top award + research narrative" }
+      },
+      sts: {
+        top15: { zh: "STS Top 40 / Finalist", en: "STS Top 40 / Finalist" },
+        top30: { zh: "STS Semifinalist+", en: "STS Semifinalist+" },
+        top50: { zh: "STS 入围或同级科研大奖", en: "STS entry or equivalent research award" },
+        default: { zh: "高质量独立科研 + 竞赛/展示", en: "Strong independent research + showcase" }
+      },
+      frc: {
+        top15: { zh: "Worlds 入围 / 联盟队长 + 工程叙事", en: "Worlds qual / alliance captain + engineering story" },
+        top30: { zh: "区域赛高奖 / 队长或核心编程机械", en: "Regional top award / lead role" },
+        top50: { zh: "区域赛奖项", en: "Regional award" },
+        default: { zh: "稳定参赛 + 明确技术贡献", en: "Consistent team + technical role" }
+      },
+      nsda: {
+        top15: { zh: "NSDA Nationals 前列 / TOC", en: "NSDA Nationals top / TOC" },
+        top30: { zh: "州级冠军 / 全国赛入围", en: "State champion / nationals qual" },
+        top50: { zh: "州赛高奖", en: "Strong state result" },
+        default: { zh: "区域赛奖项 + 清晰辩论履历", en: "Regional award + debate record" }
+      },
+      nec: {
+        top15: { zh: "NEC 全国决赛 / 个人高奖", en: "NEC nationals / top individual" },
+        top30: { zh: "全国赛入围", en: "National finals qual" },
+        top50: { zh: "区域赛高奖", en: "Strong regional" },
+        default: { zh: "参与 + 经济项目/论文补充", en: "Participation + econ project/paper" }
+      },
+      bmo: {
+        top15: { zh: "BMO Round 2 / 英国奥赛方向", en: "BMO Round 2 / UK olympiad track" },
+        top30: { zh: "BMO Round 1 高奖", en: "Strong BMO Round 1" },
+        top50: { zh: "UKMT 高奖 / SMC 顶尖", en: "Strong UKMT/SMC" },
+        default: { zh: "数学竞赛校级/区域前列", en: "Top school/regional math" }
+      },
+      bpho: {
+        top15: { zh: "BPhO Round 2 / IPHO 方向", en: "BPhO Round 2 / IPhO track" },
+        top30: { zh: "BPhO 高奖", en: "Strong BPhO award" },
+        top50: { zh: "BPhO 参与 + 物理项目", en: "BPhO entry + physics project" },
+        default: { zh: "物理竞赛区域前列", en: "Strong regional physics" }
+      },
+      johnlocke: {
+        top15: { zh: "High Distinction / 类别前几", en: "High Distinction / category top" },
+        top30: { zh: "Distinction+", en: "Distinction or above" },
+        top50: { zh: "Commended+", en: "Commended or above" },
+        default: { zh: "完成高质量论文并提交", en: "Submit strong essay" }
+      },
+      kaggle: {
+        top15: { zh: "Master / Expert + 公开项目", en: "Master/Expert + public projects" },
+        top30: { zh: "Expert / 竞赛高名次", en: "Expert / strong comp rank" },
+        top50: { zh: "Competitions 奖牌 / Contributor+", en: "Comp medals / Contributor+" },
+        default: { zh: "完整 Notebook / 小竞赛奖项", en: "Solid notebooks / minor awards" }
+      }
+    };
+    const COMP_AWARD_MIN_TIER = {
+      usaco: { top15: 4, top30: 3.5, top50: 3, default: 2 },
+      ioi: { top15: 5, top30: 4, top50: 3.5, default: 3 },
+      imo: { top15: 5, top30: 4.5, top50: 4, default: 3 },
+      aime: { top15: 4, top30: 3.5, top50: 3, default: 2.5 },
+      amc: { top15: 3.5, top30: 3, top50: 2.5, default: 2 },
+      ipho: { top15: 5, top30: 4, top50: 3.5, default: 3 },
+      icho: { top15: 5, top30: 4, top50: 3.5, default: 3 },
+      ibo: { top15: 5, top30: 4, top50: 3.5, default: 3 },
+      isef: { top15: 4.5, top30: 4, top50: 3.5, default: 3 },
+      sts: { top15: 5, top30: 4.5, top50: 4, default: 3.5 },
+      frc: { top15: 4, top30: 3.5, top50: 3, default: 2.5 },
+      nsda: { top15: 4, top30: 3.5, top50: 3, default: 2.5 },
+      nec: { top15: 3.5, top30: 3, top50: 2.5, default: 2 },
+      bmo: { top15: 4, top30: 3.5, top50: 3, default: 2.5 },
+      bpho: { top15: 4, top30: 3.5, top50: 3, default: 2.5 },
+      johnlocke: { top15: 4, top30: 3.5, top50: 3, default: 2.5 },
+      kaggle: { top15: 4, top30: 3.5, top50: 3, default: 2.5 }
+    };
+    const FIELD_AWARD_BARS = {
+      math: {
+        top15: { zh: "AIME+/USAMO 或国际/全国奥赛方向", en: "AIME+/USAMO or intl/national olympiad track" },
+        top30: { zh: "AIME 晋级或全国赛前列", en: "AIME qual or strong national" },
+        top50: { zh: "AMC12 顶尖 / 省赛一等奖", en: "Top AMC12 / provincial 1st" },
+        default: { zh: "区域赛高奖", en: "Strong regional award" }
+      },
+      cs: {
+        top15: { zh: "USACO Platinum / IOI 方向", en: "USACO Platinum / IOI track" },
+        top30: { zh: "USACO Gold+", en: "USACO Gold+" },
+        top50: { zh: "USACO Silver/Gold", en: "USACO Silver/Gold" },
+        default: { zh: "Silver+ 或等效编程赛", en: "Silver+ or equivalent coding" }
+      },
+      physics: {
+        top15: { zh: "USAPhO / IPhO 方向 / 全国金牌", en: "USAPhO / IPhO track / national gold" },
+        top30: { zh: "USAPhO Camp / BPhO 高奖", en: "USAPhO camp / strong BPhO" },
+        top50: { zh: "全国赛决赛 / 省队", en: "National finals / provincial team" },
+        default: { zh: "省赛前列", en: "Strong provincial" }
+      },
+      chemistry: {
+        top15: { zh: "IChO 方向 / USNCO Camp", en: "IChO track / USNCO camp" },
+        top30: { zh: "全国化学奥赛决赛高奖", en: "National chem finals top award" },
+        top50: { zh: "省队 / 省一", en: "Provincial team / 1st" },
+        default: { zh: "省赛奖项", en: "Provincial award" }
+      },
+      biology: {
+        top15: { zh: "IBO 方向 / USABO Camp", en: "IBO track / USABO camp" },
+        top30: { zh: "全国生物奥赛决赛", en: "National biology finals" },
+        top50: { zh: "省赛一等奖", en: "Provincial 1st" },
+        default: { zh: "省赛参与 + 科研", en: "Provincial + research" }
+      },
+      engineering: {
+        top15: { zh: "ISEF Grand / STS Top 40", en: "ISEF Grand / STS Top 40" },
+        top30: { zh: "ISEF 类别高奖 / 强科研", en: "ISEF top category / strong research" },
+        top50: { zh: "地区/州级最高奖", en: "Top regional/state award" },
+        default: { zh: "项目成果 + 展示", en: "Project outcomes + showcase" }
+      },
+      robotics: {
+        top15: { zh: "FRC Worlds / iGEM 高奖", en: "FRC Worlds / strong iGEM" },
+        top30: { zh: "区域赛最高奖 + 技术角色", en: "Regional top + technical lead" },
+        top50: { zh: "区域赛奖项", en: "Regional award" },
+        default: { zh: "稳定参赛 + 工程贡献", en: "Consistent + engineering role" }
+      },
+      debate: {
+        top15: { zh: "全国/国际辩论决赛前列", en: "Top national/intl debate" },
+        top30: { zh: "州级冠军 / 全国赛入围", en: "State champion / nationals qual" },
+        top50: { zh: "区域赛高奖", en: "Strong regional" },
+        default: { zh: "参赛履历 + 清晰角色", en: "Record + clear role" }
+      },
+      writing: {
+        top15: { zh: "全国/国际写作最高奖", en: "Top national/intl writing award" },
+        top30: { zh: "Distinction / Gold Key 等", en: "Distinction / Gold Key etc." },
+        top50: { zh: "Commended / 区域高奖", en: "Commended / regional top" },
+        default: { zh: "完成并发表/提交作品", en: "Finished submitted work" }
+      },
+      economics: {
+        top15: { zh: "NEC/IEO 全国决赛高奖", en: "NEC/IEO national top" },
+        top30: { zh: "全国赛入围", en: "National finals qual" },
+        top50: { zh: "区域赛高奖", en: "Strong regional" },
+        default: { zh: "参与 + 经济项目", en: "Participation + econ project" }
+      }
+    };
     const ACT_THEMES = [
       { key: "research", words: ["research", "lab", "paper", "科研", "研究", "实验室", "论文"] },
       { key: "engineering", words: ["engineering", "robotics", "hands-on", "工程", "机器人", "动手", "项目"] },
@@ -730,12 +1433,13 @@
     }
     function regionTitle(key) {
       const r = REGIONS.find((x) => x.key === key);
-      return r ? r.title : key;
+      if (!r) return key;
+      return uiLang === "en" ? (r.titleEn || r.title) : r.title;
     }
     function countIn(key) { return schools.filter((s) => s.segment === key).length; }
     function toPercent(v, min, max) { return Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100)); }
     function hasSat(s) { return s.satLow != null && s.satHigh != null; }
-    function textOrDash(v) { return (v && String(v).trim()) ? String(v) : "未统一公开 / 按专业"; }
+    function textOrDash(v) { return (v && String(v).trim()) ? String(v) : t("textOrDash"); }
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -748,15 +1452,18 @@
 
     function schoolSelectivityBump() {
       const qs = Number(currentSchool && currentSchool.qs) || 50;
-      if (qs <= 15) return { extraCount: 2, forceScore: 5, label: "顶尖档（QS 约前 15）" };
-      if (qs <= 30) return { extraCount: 1, forceScore: 4, label: "高选档（QS 约前 30）" };
-      return { extraCount: 0, forceScore: 4, label: "竞争档" };
+      if (qs <= 15) return { extraCount: 2, forceScore: 5, label: L("顶尖档（QS 约前 15）", "Top tier (QS ~top 15)") };
+      if (qs <= 30) return { extraCount: 1, forceScore: 4, label: L("高选档（QS 约前 30）", "Highly selective (QS ~top 30)") };
+      return { extraCount: 0, forceScore: 4, label: L("竞争档", "Competitive tier") };
     }
 
     function sysSchoolRaw() {
       const raw = currSys === "IB" ? currentSchool.ib : currSys === "AP" ? currentSchool.ap : currentSchool.alevel;
-      if (raw && String(raw).trim()) return "该校原文：" + raw;
-      return "该校没公开统一的 " + currSys + " 区间。尺子用「这所学校的竞争档 × 这个专业」来评估，三个体系都能对照。";
+      if (raw && String(raw).trim()) return t("schoolRawPrefix") + raw;
+      return L(
+        "该校没公开统一的 " + currSys + " 区间。尺子用「这所学校的竞争档 × 这个专业」来评估，三个体系都能对照。",
+        "No unified " + currSys + " range published. Ruler uses this school's tier × this major. All three systems work."
+      );
     }
 
     function getMajorReq() {
@@ -786,10 +1493,10 @@
       showDeny._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
     function schoolBlockReason(school) {
-      if (!userNation) return "请先填写国籍";
+      if (!userNation) return t("denyNationFirst");
       const loc = school.countryZh;
       if (userNation === "中国大陆" && (loc === "中国内地" || loc === "中国台湾")) {
-        return "你的国籍不可申请该校";
+        return t("denyBlocked");
       }
       return "";
     }
@@ -862,33 +1569,35 @@
     }
 
     function satSpec(s) {
-      if (hasSat(s)) return { min: SAT_MIN, max: SAT_MAX, step: SAT_STEP, low: s.satLow, high: s.satHigh, gapUnit: " 分", label: (v) => v, hint: s.satNote };
-      return { min: SAT_MIN, max: SAT_MAX, step: SAT_STEP, low: null, high: null, gapUnit: " 分", label: (v) => v, hint: "没有统一 SAT 综合分区间。" };
+      const pts = uPts();
+      if (hasSat(s)) return { min: SAT_MIN, max: SAT_MAX, step: SAT_STEP, low: s.satLow, high: s.satHigh, gapUnit: pts, label: (v) => v, hint: s.satNote };
+      return { min: SAT_MIN, max: SAT_MAX, step: SAT_STEP, low: null, high: null, gapUnit: pts, label: (v) => v, hint: L("没有统一 SAT 综合分区间。", "No unified SAT composite range.") };
     }
     function currCountSpec(s) {
       const req = getMajorReq();
+      const crs = uCourses();
       if (currSys === "IB") {
         return {
-          min: 1, max: 4, step: 1, low: req.ibHlMin, high: 4, gapUnit: " 门",
-          label: (v) => v + " 门 HL",
-          hint: "这个专业建议至少 " + req.ibHlMin + " 门 HL。该专业建议：" + req.ib
+          min: 1, max: 4, step: 1, low: req.ibHlMin, high: 4, gapUnit: crs,
+          label: (v) => v + L(" 门 HL", " HL"),
+          hint: L("这个专业建议至少 ", "This major suggests ≥ ") + req.ibHlMin + L(" 门 HL。该专业建议：", " HL. Major guide: ") + req.ib
         };
       }
       if (currSys === "A-Level") {
         const b = parseALevelCount(s.alevel);
         const low = req.alMin;
         return {
-          min: 2, max: 5, step: 1, low: low, high: Math.max(b.high, low + 1), gapUnit: " 门",
-          label: (v) => v + " 门",
-          hint: "申这个专业建议最少 " + low + " 门。该校原文：" + req.alevel
+          min: 2, max: 5, step: 1, low: low, high: Math.max(b.high, low + 1), gapUnit: crs,
+          label: (v) => v + crs,
+          hint: L("申这个专业建议最少 ", "For this major, at least ") + low + L(" 门。该校原文：", " courses. School text: ") + req.alevel
         };
       }
       const picked = pickedCountNow();
       const low = req.apMin;
       return {
-        min: 0, max: Math.max(12, picked), step: 1, low: low, high: Math.min(12, low + 3), gapUnit: " 门",
-        label: (v) => v + " 门",
-        hint: "勾一门课，门数 +1；取消勾选会 -1。也可以自己拖这把尺。"
+        min: 0, max: Math.max(12, picked), step: 1, low: low, high: Math.min(12, low + 3), gapUnit: crs,
+        label: (v) => v + crs,
+        hint: L("勾一门课，门数 +1；取消勾选会 -1。也可以自己拖这把尺。", "Pick a course to +1 count; uncheck to −1. Or drag the ruler.")
       };
     }
 
@@ -916,45 +1625,56 @@
         low: 2, high: 3,
         gapUnit: "",
         mode: "difficulty",
-        label: (v) => ({ 1: "易", 2: "中", 3: "难" }[Math.round(Number(v))] || "中"),
-        hint: "左易 → 右难。勾课会自动估一档，也可自己拖；黄色「你在这」和底下图标会跟着变。"
+        label: (v) => ({ 1: t("diffEasy"), 2: t("diffMid"), 3: t("diffHard") }[Math.round(Number(v))] || t("diffMid")),
+        hint: t("diffHint")
       };
     }
     function currScoreSpec(s) {
       const req = getMajorReq();
+      const pts = uPts();
+      const tier = uTier();
       if (currSys === "IB") {
         const b = (s.ibLow != null && s.ibHigh != null)
           ? { low: s.ibLow, high: s.ibHigh, kind: "school" }
           : (parseBand(s.ib, 24, 45) || parseBand(req.ib, 24, 45) || qsCompeteBandIB());
-        const src = b.kind === "compete" ? "学校没写 IB 区间，用专业竞争带。" : (b.kind === "school" || (s.ib && String(s.ib).trim()) ? "对照该校公开文字。" : "对照专业常见总分。");
+        const src = b.kind === "compete"
+          ? L("学校没写 IB 区间，用专业竞争带。", "No IB range — using major benchmark.")
+          : (b.kind === "school" || (s.ib && String(s.ib).trim())
+            ? L("对照该校公开文字。", "From school's published text.")
+            : L("对照专业常见总分。", "From typical major total."));
         return {
-          min: 24, max: 45, step: 1, low: b.low, high: b.high, gapUnit: " 分",
-          label: (v) => v + " 分",
-          hint: src + " 该专业建议：" + req.ib
+          min: 24, max: 45, step: 1, low: b.low, high: b.high, gapUnit: pts,
+          label: (v) => v + pts,
+          hint: src + L(" 该专业建议：", " Major guide: ") + req.ib
         };
       }
       if (currSys === "A-Level") {
         const b = parseALevel(s.alevel) || parseALevel(req.alevel) || qsCompeteBandAL();
-        const src = parseALevel(s.alevel) ? "对照该校公开文字。" : "学校没写 A-Level 组合，用专业竞争带。";
+        const src = parseALevel(s.alevel)
+          ? L("对照该校公开文字。", "From school's published text.")
+          : L("学校没写 A-Level 组合，用专业竞争带。", "No A-Level combo — using major benchmark.");
         return {
           min: 0, max: ALEVEL.length - 1, step: 1,
-          low: b.low, high: b.high, gapUnit: " 档",
+          low: b.low, high: b.high, gapUnit: tier,
           label: (v) => ALEVEL[Math.round(v)] || "",
-          hint: src + " 该专业建议：" + req.alevel
+          hint: src + L(" 该专业建议：", " Major guide: ") + req.alevel
         };
       }
       return {
-        min: 1, max: 5, step: 1, low: req.apScore, high: 5, gapUnit: " 分",
-        label: (v) => v + " 分",
-        hint: "AP 分数请用自填：几个 5、几个 4。"
+        min: 1, max: 5, step: 1, low: req.apScore, high: 5, gapUnit: pts,
+        label: (v) => v + pts,
+        hint: L("AP 分数请用自填：几个 5、几个 4。", "Enter AP scores: how many 5s and 4s.")
       };
     }
 
     // IB 单科 1–7；AP 的「5 分门数」也走这把尺
     function currSubSpec(s) {
+      const pts = uPts();
+      const crs = uCourses();
+      const tier = uTier();
       if (currSys === "IB") {
-        const t = String(s.ib || "");
-        const hl = t.match(/HL\s*([5-7]{2,4})/i);
+        const raw = String(s.ib || "");
+        const hl = raw.match(/HL\s*([5-7]{2,4})/i);
         let low = 5, high = 7, kind = "default";
         if (hl) {
           const ds = hl[1].split("").map(Number);
@@ -962,13 +1682,15 @@
           high = Math.max.apply(null, ds);
           kind = "parsed";
         } else {
-          const one = t.match(/HL[^0-9]{0,12}([5-7])\b/i);
+          const one = raw.match(/HL[^0-9]{0,12}([5-7])\b/i);
           if (one) { low = Number(one[1]); high = 7; kind = "parsed"; }
         }
         return {
-          min: 1, max: 7, step: 1, low, high, gapUnit: " 分",
-          label: (v) => v + " 分",
-          hint: kind === "parsed" ? "从该校 HL 要求抽出的单科分。" : "IB 单科满分 7。竞争专业 HL 常见 5–7。"
+          min: 1, max: 7, step: 1, low, high, gapUnit: pts,
+          label: (v) => v + pts,
+          hint: kind === "parsed"
+            ? L("从该校 HL 要求抽出的单科分。", "Parsed from school's HL requirement.")
+            : L("IB 单科满分 7。竞争专业 HL 常见 5–7。", "IB subject max 7. Competitive HL often 5–7.")
         };
       }
       if (currSys === "AP") {
@@ -976,37 +1698,40 @@
         const picked = pickedCountNow();
         const maxN = Math.max(picked || 12, count.high);
         return {
-          min: 0, max: maxN, step: 1, low: Math.min(3, count.low), high: Math.min(count.high, picked || 8), gapUnit: " 门",
-          label: (v) => v + " 门 5 分",
-          hint: picked ? ("最多按你勾的 " + picked + " 门算 5 分。和总门数分开看。") : "这是「拿了 5 分的 AP 有几门」，和上面总门数分开看。"
+          min: 0, max: maxN, step: 1, low: Math.min(3, count.low), high: Math.min(count.high, picked || 8), gapUnit: crs,
+          label: (v) => v + L(" 门 5 分", " courses at 5"),
+          hint: picked
+            ? L("最多按你勾的 ", "Up to your ") + picked + L(" 门算 5 分。和总门数分开看。", " picked courses. Separate from total count.")
+            : L("这是「拿了 5 分的 AP 有几门」，和上面总门数分开看。", "Count of AP courses scored 5 — separate from total above.")
         };
       }
       if (currSys === "A-Level") {
         const steps = ["U", "E", "D", "C", "B", "A", "A*"];
-        const t = String(s.alevel || "");
+        const raw = String(s.alevel || "");
         let low = 5, high = 6;
-        if (t.includes("A*")) { low = 5; high = 6; }
-        else if (/\bAAA|\bAA\b/.test(t.replace(/\s/g, ""))) { low = 5; high = 5; }
+        if (raw.includes("A*")) { low = 5; high = 6; }
+        else if (/\bAAA|\bAA\b/.test(raw.replace(/\s/g, ""))) { low = 5; high = 5; }
         return {
-          min: 0, max: 6, step: 1, low, high, gapUnit: " 档",
+          min: 0, max: 6, step: 1, low, high, gapUnit: tier,
           label: (v) => steps[Math.round(v)] || "",
-          hint: "单科成绩：E 到 A*。Offer 里最低的那一科通常要到 A 或 A*。"
+          hint: L("单科成绩：E 到 A*。Offer 里最低的那一科通常要到 A 或 A*。", "Per subject E–A*. Offers often require A or A* in the weakest subject.")
         };
       }
       return { min: 0, max: 1, step: 1, low: null, high: null, label: (v) => v, hint: "" };
     }
     function langSpec(s) {
+      const pts = uPts();
       if (langSys === "IELTS") {
         const b = parseBand(s.ielts, 4, 9);
         return { min: 4, max: 9, step: 0.5, low: b && b.low, high: b && b.high, gapUnit: "", label: (v) => Number(v).toFixed(1), hint: textOrDash(s.ielts) };
       }
       const b = parseBand(s.toefl, 60, 120);
-      return { min: 0, max: 120, step: 1, low: b && b.low, high: b && b.high, gapUnit: " 分", label: (v) => v, hint: textOrDash(s.toefl) };
+      return { min: 0, max: 120, step: 1, low: b && b.low, high: b && b.high, gapUnit: pts, label: (v) => v, hint: textOrDash(s.toefl) };
     }
 
     function rulerHTML(id) {
       return `<div class="track-wrap">
-        <div class="you-marker" id="${id}-you"><span class="pill">你在这</span><span class="dot"></span></div>
+        <div class="you-marker" id="${id}-you"><span class="pill">${t("youAreHere")}</span><span class="dot"></span></div>
         <div class="range-tag" id="${id}-tag"></div>
         <div class="track"><div class="highlight" id="${id}-hl"></div></div>
       </div>
@@ -1014,7 +1739,7 @@
       <div class="slider-row"><input type="range" id="${id}-slider" /><div class="score-chip" id="${id}-chip"></div></div>
       <p class="hint" id="${id}-hint"></p>
       <div class="verdict none" id="${id}-verdict"><div class="verdict-icon">ℹ️</div><div><h2></h2><p></p></div></div>
-      <div class="badge" id="${id}-badge"><div class="medal">🏅</div><h3>达标！</h3><p>你已经进入这所学校公开的竞争带。</p></div>`;
+      <div class="badge" id="${id}-badge"><div class="medal">🏅</div><h3>${t("badgeOk")}</h3><p>${t("badgeOkD")}</p></div>`;
     }
 
     function paintRuler(id, spec) {
@@ -1078,25 +1803,25 @@
         if (track) {
           track.className = "diff-track";
           track.innerHTML =
-            '<div class="diff-seg easy' + (step === 1 ? " active" : "") + '">易</div>' +
-            '<div class="diff-seg mid' + (step === 2 ? " active" : "") + '">中</div>' +
-            '<div class="diff-seg hard' + (step === 3 ? " active" : "") + '">难</div>';
+            '<div class="diff-seg easy' + (step === 1 ? " active" : "") + '">' + t("diffEasy") + '</div>' +
+            '<div class="diff-seg mid' + (step === 2 ? " active" : "") + '">' + t("diffMid") + '</div>' +
+            '<div class="diff-seg hard' + (step === 3 ? " active" : "") + '">' + t("diffHard") + '</div>';
         }
-        tag.textContent = "当前：" + spec.label(step);
+        tag.textContent = t("currentPrefix") + spec.label(step);
         tag.style.left = leftPct + "%";
         const copy = {
-          1: { t: "偏易", i: "🌱", d: "课偏简单或水课偏多，冲名校说服力不够。", lv: "low" },
-          2: { t: "中等", i: "🎯", d: "难度适中，再补专业核心课会更稳。", lv: "mid" },
-          3: { t: "偏难", i: "🔥", d: "选课够硬，对名校更有说服力。", lv: "high" }
-        }[step] || { t: "中等", i: "🎯", d: "", lv: "mid" };
+          1: { t: t("diffEasyT"), i: "🌱", d: t("diffEasyD"), lv: "low" },
+          2: { t: t("diffMidT"), i: "🎯", d: t("diffMidD"), lv: "mid" },
+          3: { t: t("diffHardT"), i: "🔥", d: t("diffHardD"), lv: "high" }
+        }[step] || { t: t("diffMidT"), i: "🎯", d: "", lv: "mid" };
         verdict.className = "verdict " + copy.lv;
         verdict.querySelector(".verdict-icon").textContent = copy.i;
         verdict.querySelector("h2").textContent = copy.t;
         verdict.querySelector("p").textContent = copy.d;
         badge.classList.toggle("show", step >= 3);
         if (step >= 3) {
-          badge.querySelector("h3").textContent = "选课够硬！";
-          badge.querySelector("p").textContent = "难度档到「难」，对冲刺名校更有说服力。";
+          badge.querySelector("h3").textContent = t("diffHardBadge");
+          badge.querySelector("p").textContent = t("diffHardBadgeD");
         }
         return;
       }
@@ -1109,16 +1834,16 @@
       chip.className = "score-chip";
       chip.textContent = spec.label(val);
       you.style.left = toPercent(val, spec.min, spec.max) + "%";
-      you.querySelector(".pill").textContent = "你在这";
+      you.querySelector(".pill").textContent = t("youAreHere");
       const hlEl = document.getElementById(id + "-hl");
       if (spec.low == null || spec.high == null) {
         if (hlEl) hlEl.style.width = "0";
-        tag.textContent = "暂无统一区间";
+        tag.textContent = t("noRange");
         tag.style.left = "50%";
         verdict.className = "verdict none";
         verdict.querySelector(".verdict-icon").textContent = "ℹ️";
-        verdict.querySelector("h2").textContent = "没法按统一区间判定";
-        verdict.querySelector("p").textContent = "请看上面的公开文字，按专业/课程对照。";
+        verdict.querySelector("h2").textContent = t("noRangeTitle");
+        verdict.querySelector("p").textContent = t("noRangeDesc");
         badge.classList.remove("show");
         return;
       }
@@ -1133,9 +1858,9 @@
       const r = judge(val, spec.low, spec.high);
       const gapText = r.gap + (spec.gapUnit || "");
       const copy = {
-        low: { t: "偏低", i: "📉", d: "离下沿还差 " + gapText },
-        mid: { t: "够得着", i: "🎯", d: "已经踩进公开竞争带。" },
-        high: { t: "稳了", i: "🏆", d: "高于上沿 " + gapText }
+        low: { t: t("rulerLow"), i: "📉", d: t("rulerLowD") + gapText },
+        mid: { t: t("rulerMid"), i: "🎯", d: t("rulerMidD") },
+        high: { t: t("rulerHigh"), i: "🏆", d: t("rulerHighD") + gapText }
       }[r.level];
       verdict.className = "verdict " + r.level;
       verdict.querySelector(".verdict-icon").textContent = copy.i;
@@ -1143,8 +1868,8 @@
       verdict.querySelector("p").textContent = copy.d;
       badge.classList.toggle("show", val >= spec.low);
       if (badge.querySelector("h3")) {
-        badge.querySelector("h3").textContent = "达标！";
-        badge.querySelector("p").textContent = "你已经进入这所学校公开的竞争带。";
+        badge.querySelector("h3").textContent = t("badgeOk");
+        badge.querySelector("p").textContent = t("badgeOkD");
       }
     }
 
@@ -1159,7 +1884,7 @@
       IDENTITIES.forEach((name) => {
         const b = document.createElement("button");
         b.className = "chip" + (name === userNation ? " active" : "");
-        b.textContent = name;
+        b.textContent = identityLabel(name);
         b.onclick = () => {
           userNation = name;
           renderNation();
@@ -1167,8 +1892,8 @@
         box.appendChild(b);
       });
       document.getElementById("nationHint").textContent = userNation
-        ? ("当前身份：" + userNation + "。下面选地区，再点学校。")
-        : "还没选国籍。";
+        ? (t("nationHintTpl") + identityLabel(userNation) + t("nationHintSuffix"))
+        : t("nationEmpty");
     }
     function renderHome() {
       renderNation();
@@ -1177,10 +1902,10 @@
       REGIONS.forEach((r) => {
         const btn = document.createElement("button");
         btn.className = "region-card";
-        btn.innerHTML = `<span class="emoji">${r.emoji}</span><h2>${r.title}</h2><p>${countIn(r.key)} 所 · ${r.desc}</p>`;
+        btn.innerHTML = `<span class="emoji">${r.emoji}</span><h2>${uiLang === "en" ? r.titleEn : r.title}</h2><p>${countIn(r.key)}${t("schoolsSuffix")} · ${uiLang === "en" ? r.descEn : r.desc}</p>`;
         btn.onclick = () => {
           if (!userNation) {
-            showDeny("请先填写国籍");
+            showDeny(t("denyNationFirst"));
             return;
           }
           grid.querySelectorAll(".region-card").forEach((x) => x.classList.remove("active"));
@@ -1195,7 +1920,9 @@
       document.getElementById("searchBox").value = "";
       listFilter = "";
       document.getElementById("listTitle").textContent = regionTitle(key);
-      document.getElementById("listLead").textContent = "当前身份：" + userNation + "。灰色学校点了会提示不可申请。";
+      document.getElementById("listLead").textContent = userNation
+        ? (t("listLeadTpl") + identityLabel(userNation) + t("listLeadSuffix"))
+        : t("listDefaultLead");
       renderList();
       showView("list");
     }
@@ -1203,14 +1930,14 @@
       const box = document.getElementById("schoolList");
       const q = listFilter.trim().toLowerCase();
       const list = schools.filter((s) => s.segment === currentRegion && (!q || (s.nameZh + s.nameEn + s.countryZh).toLowerCase().includes(q)));
-      if (!list.length) { box.innerHTML = `<p class="empty">没有找到匹配的学校。</p>`; return; }
+      if (!list.length) { box.innerHTML = `<p class="empty">${t("listEmpty")}</p>`; return; }
       box.innerHTML = "";
       list.forEach((s) => {
         const btn = document.createElement("button");
         const blocked = schoolBlockReason(s);
         btn.className = "school-item" + (blocked ? " blocked" : "");
         const place = s.segment === "其他" ? s.countryZh + " · " : "";
-        btn.innerHTML = `<div class="qs-badge">${s.qs}</div><div><h3>${s.nameZh}</h3><p>${place}${s.nameEn}${blocked ? " · 此身份不可申" : ""}</p></div>`;
+        btn.innerHTML = `<div class="qs-badge">${s.qs}</div><div><h3>${schoolName(s)}</h3><p>${place}${uiLang === "en" ? s.country : s.nameEn}${blocked ? t("blockedTag") : ""}</p></div>`;
         btn.onclick = () => {
           const why = schoolBlockReason(s);
           if (why) {
@@ -1227,33 +1954,29 @@
 
     function fillFacts(school) {
       const rows = [
-        ["QS2026 名次", "第 " + school.qs + " 名"],
-        ["板块", regionTitle(school.segment)],
-        ["国家 / 地区", school.countryZh + "（" + school.country + "）"],
-        ["SAT 公开 / 要求", school.satPublished],
-        ["SAT 建议目标", school.satTarget],
-        ["ACT 公开 / 要求", school.actPublished],
-        ["ACT 建议目标", school.actTarget],
-        ["AP", school.ap], ["A-Level", school.alevel], ["IB", school.ib],
-        ["TOEFL", school.toefl], ["IELTS", school.ielts],
-        ["GPA / 学术", school.gpa], ["申请 / 录取数据", school.selectivity],
-        ["软实力 / 活动重点", school.activities], ["竞赛重点", school.competitions],
-        ["关键备注", school.notes], ["证据等级", school.evidence], ["最后核查", school.checked]
+        L("第 " + school.qs + " 名", "Rank " + school.qs),
+        regionTitle(school.segment),
+        school.countryZh + "（" + school.country + "）",
+        school.satPublished, school.satTarget, school.actPublished, school.actTarget,
+        school.ap, school.alevel, school.ib, school.toefl, school.ielts,
+        school.gpa, school.selectivity, school.activities, school.competitions,
+        school.notes, school.evidence, school.checked
       ];
       const facts = document.getElementById("facts");
       facts.innerHTML = "";
-      rows.forEach(([k, v]) => {
+      rows.forEach((v, i) => {
         const div = document.createElement("div");
         div.className = "fact";
         div.innerHTML = "<b></b><span></span>";
-        div.querySelector("b").textContent = k;
+        div.querySelector("b").textContent = FACT_LABELS[uiLang][i];
         div.querySelector("span").textContent = textOrDash(v);
         facts.appendChild(div);
       });
       if (school.sources && school.sources.length) {
         const div = document.createElement("div");
         div.className = "fact";
-        div.innerHTML = "<b>数据来源</b><span>" + school.sources.map((u) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(u)}</a>`).join("<br>") + "</span>";
+        div.innerHTML = "<b></b><span>" + school.sources.map((u) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(u)}</a>`).join("<br>") + "</span>";
+        div.querySelector("b").textContent = t("sourcesLabel");
         facts.appendChild(div);
       }
     }
@@ -1267,9 +1990,7 @@
         return;
       }
       currentRegion = currentSchool.segment;
-      document.getElementById("hubTitle").innerHTML = `目标校 <span>${escapeHtml(currentSchool.nameZh)}</span> · QS ${currentSchool.qs}`;
-      document.getElementById("hubEn").textContent = currentSchool.nameEn;
-      fillFacts(currentSchool);
+      refreshHub();
       document.querySelectorAll(".module-card").forEach((x) => x.classList.toggle("active", x.dataset.mod === lastModule));
       showView("hub");
     }
@@ -1295,16 +2016,18 @@
 
     function updateReqBanner() {
       const req = getMajorReq();
-      const school = currentSchool.nameZh;
+      const school = schoolName(currentSchool);
+      const major = majorLabel(req.name);
       const el = document.getElementById("reqBanner");
+      el.dataset.dynamic = "1";
       if (currSys === "AP") {
-        el.innerHTML = `<b>先看最低线（${req.bump}）</b><br>
-          申「${escapeHtml(req.name)}」去 ${escapeHtml(school)}：最少 <b>${req.apMin} 门</b>。分数看 <b>5 分门数</b>。必选：${req.core.join("、") || "按专业"}。<br>
-          核心课：${req.core.length ? req.core.join("、") : "按学校课程尽量选满"}。金色边的是核心课。`;
+        el.innerHTML = `<b>${L("先看最低线", "Minimum bar")}（${escapeHtml(req.bump)}）</b><br>
+          ${L("申「", "Applying to ")}${escapeHtml(major)}${L("」去 ", " at ")}${escapeHtml(school)}${L("：最少 ", ": at least ")}<b>${req.apMin} ${L("门", " courses")}</b>。${L("分数看 ", "Scores: ")}<b>${L("5 分门数", "5-score count")}</b>。${L("必选：", "Required: ")}${req.core.join("、") || L("按专业", "by major")}。<br>
+          ${L("核心课：", "Core: ")}${req.core.length ? req.core.join("、") : L("按学校课程尽量选满", "fill core courses")}。${L("金色边的是核心课。", "Gold edge = core course.")}`;
       } else if (currSys === "A-Level") {
-        el.innerHTML = `<b>先看最低线</b><br>申「${escapeHtml(req.name)}」去 ${escapeHtml(school)}：建议最少 <b>${req.alMin} 门 A-Level</b>。<br>${escapeHtml(req.alevel)}<br>核心课：${(req.alCore || []).join("、") || "按专业选"}`;
+        el.innerHTML = `<b>${L("先看最低线", "Minimum bar")}</b><br>${L("申「", "Applying to ")}${escapeHtml(major)}${L("」去 ", " at ")}${escapeHtml(school)}${L("：建议最少 ", ": at least ")}<b>${req.alMin} ${L("门 A-Level", " A-Level courses")}</b>。<br>${escapeHtml(req.alevel)}<br>${L("核心课：", "Core: ")}${(req.alCore || []).join("、") || L("按专业选", "by major")}`;
       } else {
-        el.innerHTML = `<b>先看最低线</b><br>申「${escapeHtml(req.name)}」去 ${escapeHtml(school)}：建议 <b>${req.ibHlMin} 门 HL</b>（文凭一共 6 门）。<br>${escapeHtml(req.ib)}<br>核心课建议 HL：${(req.ibCore || []).join("、") || "按专业选"}`;
+        el.innerHTML = `<b>${L("先看最低线", "Minimum bar")}</b><br>${L("申「", "Applying to ")}${escapeHtml(major)}${L("」去 ", " at ")}${escapeHtml(school)}${L("：建议 ", ": suggest ")}<b>${req.ibHlMin} ${L("门 HL", " HL courses")}</b>${L("（文凭一共 6 门）。", " (6 total).")}<br>${escapeHtml(req.ib)}<br>${L("核心课建议 HL：", "Core HL: ")}${(req.ibCore || []).join("、") || L("按专业选", "by major")}`;
       }
     }
 
@@ -1336,7 +2059,7 @@
       if (show) {
         const slider = document.getElementById("currCount-slider");
         const n = slider ? Number(slider.value) : pickedCountNow();
-        el.textContent = "现在 " + n + " 门";
+        el.textContent = L("现在 " + n + " 门", n + " courses now");
       }
     }
 
@@ -1387,14 +2110,14 @@
       if (!cat.custom.length) {
         const p = document.createElement("p");
         p.className = "hint";
-        p.textContent = "还没有自填科目。";
+        p.textContent = t("noCustomCourses");
         box.appendChild(p);
         return;
       }
       cat.custom.forEach((name, i) => {
         const b = document.createElement("button");
         b.className = "ap-course picked";
-        b.textContent = name + " · 其他 ×";
+        b.textContent = name + t("otherRemove");
         b.onclick = () => {
           cat.custom.splice(i, 1);
           syncCourseCountSlider();
@@ -1407,24 +2130,25 @@
     }
 
     function pickedSummaryText() {
+      const customTag = L("（自填）", " (custom)");
       if (currSys === "IB") {
         const rows = IB_COURSES.filter((c) => pickedIB[c.name]).map((c) => c.name + "（" + pickedIB[c.name] + "）");
-        const extra = customIB.map((x) => x + "（自填）");
+        const extra = customIB.map((x) => x + customTag);
         const all = rows.concat(extra);
-        if (!all.length) return "还没选 IB 课。点科目：SL → HL → 取消。";
+        if (!all.length) return L("还没选 IB 课。点科目：SL → HL → 取消。", "No IB courses yet. Tap: SL → HL → off.");
         const hl = pickedCountNow();
-        return "已选 " + all.length + " 门（其中 HL " + hl + " 门）：" + all.join("、");
+        return L("已选 " + all.length + " 门（其中 HL " + hl + " 门）：", "Picked " + all.length + " (HL " + hl + "): ") + all.join("、");
       }
       if (currSys === "A-Level") {
         const rows = AL_COURSES.filter((c) => pickedAL[c.name]).map((c) => c.name);
-        const all = rows.concat(customAL.map((x) => x + "（自填）"));
-        if (!all.length) return "还没选 A-Level。一般 3 门，核心课是金色边。";
-        return "已选 " + all.length + " 门：" + all.join("、");
+        const all = rows.concat(customAL.map((x) => x + customTag));
+        if (!all.length) return L("还没选 A-Level。一般 3 门，核心课是金色边。", "No A-Level yet. Usually 3; gold edge = core.");
+        return L("已选 " + all.length + " 门：", "Picked " + all.length + ": ") + all.join("、");
       }
       const rows = AP_COURSES.filter((c) => pickedAP[c.name]).map((c) => c.name);
-      const all = rows.concat(customAPs.map((x) => x + "（自填）"));
-      if (!all.length) return "还没选 AP。勾完会自动带上门数。";
-      return "已选 " + all.length + " 门：" + all.join("、");
+      const all = rows.concat(customAPs.map((x) => x + customTag));
+      if (!all.length) return L("还没选 AP。勾完会自动带上门数。", "No AP yet. Count updates when you pick.");
+      return L("已选 " + all.length + " 门：", "Picked " + all.length + ": ") + all.join("、");
     }
 
     function renderCoursePick() {
@@ -1440,7 +2164,7 @@
         if (!list.length) return;
         const title = document.createElement("div");
         title.className = "ap-group-title";
-        title.textContent = g;
+        title.textContent = groupLabel(g);
         grid.appendChild(title);
         list.forEach((c) => {
           const b = document.createElement("button");
@@ -1455,13 +2179,13 @@
           b.className = "ap-course" + (isCore ? " core" : "") + (on ? " picked" : "");
           let mark = "";
           if (currSys === "AP") {
-            if (c.hard >= 3) mark = " · 难";
-            else if (c.hard <= 1) mark = " · 易";
+            if (c.hard >= 3) mark = t("hardTag");
+            else if (c.hard <= 1) mark = t("easyTag");
             if (c.trap) mark += " · " + c.trap;
           } else {
-            mark = c.hard >= 3 ? " · 难" : c.hard <= 1 ? " · 易" : "";
+            mark = c.hard >= 3 ? t("hardTag") : c.hard <= 1 ? t("easyTag") : "";
           }
-          b.textContent = c.name + (isCore ? " · 核心" : "") + extra + mark;
+          b.textContent = c.name + (isCore ? t("coreTag") : "") + extra + mark;
           b.onclick = () => {
             if (currSys === "IB") {
               const now = pickedIB[c.name];
@@ -1481,7 +2205,11 @@
         });
       });
       const sum = document.getElementById("pickedSummary");
-      if (sum) sum.textContent = pickedSummaryText();
+      if (sum) {
+        sum.textContent = pickedSummaryText();
+        sum.dataset.dynamic = pickedCountNow() || catalog().custom.length ? "1" : "";
+        if (!sum.dataset.dynamic) delete sum.dataset.dynamic;
+      }
     }
 
     function renderApDifficulty() {
@@ -1497,52 +2225,63 @@
       box.querySelector(".verdict-icon").textContent = icons[diff.level] || "📋";
       document.getElementById("apDiffTitle").textContent = diff.title;
       document.getElementById("apDiffDesc").textContent = diff.desc;
+      const titleEl = document.getElementById("apDiffTitle");
+      const descEl = document.getElementById("apDiffDesc");
+      if (diff.level === "none") {
+        delete titleEl.dataset.dynamic;
+        delete descEl.dataset.dynamic;
+      } else {
+        titleEl.dataset.dynamic = "1";
+        descEl.dataset.dynamic = "1";
+      }
     }
     function renderCustomAPs() { renderCustomCourses(); }
 
     function evalCourseDifficulty(req) {
-      const extraNote = (list) => list.length ? " 自填科目：" + list.join("、") + "（计入门数，难度需你自己判断）。" : "";
+      const extraNote = (list) => list.length
+        ? L(" 自填科目：", " Custom: ") + list.join("、") + L("（计入门数，难度需你自己判断）。", " (counted; judge difficulty yourself).")
+        : "";
       if (currSys === "A-Level") {
         const picked = AL_COURSES.filter((c) => pickedAL[c.name]);
-        if (!picked.length && !customAL.length) return { level: "none", title: "还没勾选 A-Level", desc: "先勾科目，或在「其他」里自己写。" };
+        if (!picked.length && !customAL.length) return { level: "none", title: L("还没勾选 A-Level", "No A-Level picked"), desc: L("先勾科目，或在「其他」里自己写。", "Pick courses or add under Other.") };
         const coreHit = (req.alCore || []).filter((n) => pickedAL[n]);
         const missing = (req.alCore || []).filter((n) => !pickedAL[n]);
         const extra = extraNote(customAL);
-        if (coreHit.length >= Math.min(2, req.alCore.length || 1)) return { level: "high", title: "选课对口", desc: "核心课：" + coreHit.join("、") + "。" + extra };
-        if (coreHit.length >= 1) return { level: "mid", title: "对口了一部分", desc: "还缺：" + missing.join("、") + "。" + extra };
-        return { level: "low", title: "选课还不够对口", desc: "建议：" + (req.alCore || []).join("、") + "。" + extra };
+        if (coreHit.length >= Math.min(2, req.alCore.length || 1)) return { level: "high", title: L("选课对口", "Good major fit"), desc: L("核心课：", "Core: ") + coreHit.join("、") + "。" + extra };
+        if (coreHit.length >= 1) return { level: "mid", title: L("对口了一部分", "Partial fit"), desc: L("还缺：", "Missing: ") + missing.join("、") + "。" + extra };
+        return { level: "low", title: L("选课还不够对口", "Not aligned enough"), desc: L("建议：", "Suggested: ") + (req.alCore || []).join("、") + "。" + extra };
       }
       if (currSys === "IB") {
         const picked = IB_COURSES.filter((c) => pickedIB[c.name]);
-        if (!picked.length && !customIB.length) return { level: "none", title: "还没勾选 IB", desc: "点科目：第一次 SL，第二次 HL。或在「其他」里写。" };
+        if (!picked.length && !customIB.length) return { level: "none", title: L("还没勾选 IB", "No IB picked"), desc: L("点科目：第一次 SL，第二次 HL。或在「其他」里写。", "Tap: SL → HL. Or add under Other.") };
         const coreHit = (req.ibCore || []).filter((n) => pickedIB[n]);
         const coreHL = (req.ibCore || []).filter((n) => pickedIB[n] === "HL");
         const hlN = pickedCountNow();
         const extra = extraNote(customIB);
-        if (coreHL.length >= 1 && hlN >= 3) return { level: "high", title: "HL 对口且门数够", desc: "核心 HL：" + coreHL.join("、") + "。当前 HL " + hlN + " 门。" + extra };
-        if (coreHit.length >= 1) return { level: "mid", title: "有核心课，HL 再加强", desc: "已选核心：" + coreHit.join("、") + "。还缺：" + (req.ibCore || []).filter((n) => !pickedIB[n]).join("、") + "。" + extra };
-        return { level: "low", title: "选课还不够对口", desc: "建议 HL：" + (req.ibCore || []).join("、") + "。" + extra };
+        if (coreHL.length >= 1 && hlN >= 3) return { level: "high", title: L("HL 对口且门数够", "Core HL + enough count"), desc: L("核心 HL：", "Core HL: ") + coreHL.join("、") + L("。当前 HL ", ". HL now ") + hlN + L(" 门。", ".") + extra };
+        if (coreHit.length >= 1) return { level: "mid", title: L("有核心课，HL 再加强", "Has core; strengthen HL"), desc: L("已选核心：", "Core picked: ") + coreHit.join("、") + L("。还缺：", ". Missing: ") + (req.ibCore || []).filter((n) => !pickedIB[n]).join("、") + "。" + extra };
+        return { level: "low", title: L("选课还不够对口", "Not aligned enough"), desc: L("建议 HL：", "Suggested HL: ") + (req.ibCore || []).join("、") + "。" + extra };
       }
       const picked = AP_COURSES.filter((c) => pickedAP[c.name]);
-      if (!picked.length && !customAPs.length) return { level: "none", title: "还没勾选课", desc: "先勾官方 AP。金色边是这个专业的必选。" };
+      if (!picked.length && !customAPs.length) return { level: "none", title: L("还没勾选课", "No courses picked"), desc: L("先勾官方 AP。金色边是这个专业的必选。", "Pick official AP. Gold edge = required for major.") };
       const coreHit = req.core.filter((n) => pickedAP[n]);
       const missing = req.core.filter((n) => !pickedAP[n]);
       const hardHit = picked.filter((c) => req.hard.indexOf(c.name) !== -1 || c.hard >= 3);
       const waterHit = picked.filter((c) => c.water || c.hard <= 1);
       const extra = extraNote(customAPs);
-      const must = "必选：" + (req.core.join("、") || "按专业") + "。";
-      if (!picked.length && customAPs.length) return { level: "mid", title: "门数已计入自填课", desc: "官方列表没勾，难度需你自己判断。" + extra };
+      const must = L("必选：", "Required: ") + (req.core.join("、") || L("按专业", "by major")) + "。";
+      if (!picked.length && customAPs.length) return { level: "mid", title: L("门数已计入自填课", "Custom courses counted"), desc: L("官方列表没勾，难度需你自己判断。", "No official picks; judge difficulty yourself.") + extra };
       if (waterHit.length >= 2 && coreHit.length < Math.min(2, req.core.length || 1)) {
-        return { level: "low", title: "有点像水课凑数", desc: "心理/人文地理/母语中文这类过线容易，但不能代替专业主线。" + must + extra };
+        return { level: "low", title: L("有点像水课凑数", "Looks like filler courses"), desc: L("心理/人文地理/母语中文这类过线容易，但不能代替专业主线。", "Easy-pass courses don't replace major core.") + must + extra };
       }
       if (coreHit.length >= Math.min(2, req.core.length || 1) && hardHit.length >= 2) {
-        return { level: "high", title: "选课对口，难度也够", desc: "必选点到了：" + coreHit.join("、") + "。" + extra };
+        return { level: "high", title: L("选课对口，难度也够", "Aligned and rigorous"), desc: L("必选点到了：", "Required hit: ") + coreHit.join("、") + "。" + extra };
       }
       if (coreHit.length >= 1 && hardHit.length >= 1) {
-        return { level: "mid", title: "对口了一部分", desc: "已有：" + coreHit.join("、") + "。还缺必选：" + missing.join("、") + "。" + extra };
+        return { level: "mid", title: L("对口了一部分", "Partial fit"), desc: L("已有：", "Have: ") + coreHit.join("、") + L("。还缺必选：", ". Still need: ") + missing.join("、") + "。" + extra };
       }
-      if (hardHit.length >= 2 && coreHit.length === 0) return { level: "mid", title: "课很难，但对口不够", desc: must + extra };
-      return { level: "low", title: "选课还不够硬", desc: must + extra };
+      if (hardHit.length >= 2 && coreHit.length === 0) return { level: "mid", title: L("课很难，但对口不够", "Hard but not aligned"), desc: must + extra };
+      return { level: "low", title: L("选课还不够硬", "Not rigorous enough"), desc: must + extra };
     }
 
     function updateCurrTogether() {
@@ -1558,41 +2297,57 @@
         const sLv = rulerLevel(fiveSpec, "currSub");
         countOk = n >= req.apMin;
         scoreOk = sLv === "mid" || sLv === "high";
-        countText = countOk ? "门数够（" + n + "/" + req.apMin + "）" : "门数不够（" + n + "/" + req.apMin + "）";
+        countText = countOk
+          ? L("门数够（" + n + "/" + req.apMin + "）", "Count OK (" + n + "/" + req.apMin + ")")
+          : L("门数不够（" + n + "/" + req.apMin + "）", "Count low (" + n + "/" + req.apMin + ")");
         scoreText = scoreOk
-          ? "5 分门数够（现在 " + fives + " 门 5 分）"
-          : "5 分门数还不够（现在 " + fives + " 门，建议至少 " + fiveSpec.low + " 门 5 分）";
+          ? L("5 分门数够（现在 " + fives + " 门 5 分）", "Enough 5-scores (" + fives + " now)")
+          : L("5 分门数还不够（现在 " + fives + " 门，建议至少 " + fiveSpec.low + " 门 5 分）", "Need more 5-scores (" + fives + " now, suggest ≥ " + fiveSpec.low + ")");
       } else if (currSys === "A-Level") {
         const n = nSlider;
         countOk = n >= req.alMin;
         const sLv = rulerLevel(currScoreSpec(currentSchool), "currScore");
         scoreOk = sLv === "mid" || sLv === "high";
-        countText = countOk ? "门数达标（" + n + " ≥ " + req.alMin + " 门）" : "门数不够（现在 " + n + " 门，最少 " + req.alMin + " 门）";
-        scoreText = scoreOk ? "成绩组合够得着竞争带" : "成绩组合还偏低，对照尺子绿段";
+        countText = countOk
+          ? L("门数达标（" + n + " ≥ " + req.alMin + " 门）", "Count OK (" + n + " ≥ " + req.alMin + ")")
+          : L("门数不够（现在 " + n + " 门，最少 " + req.alMin + " 门）", "Count low (" + n + ", need " + req.alMin + ")");
+        scoreText = scoreOk
+          ? L("成绩组合够得着竞争带", "Grades in competitive band")
+          : L("成绩组合还偏低，对照尺子绿段", "Grades low — aim for green band");
       } else {
         const n = nSlider;
         countOk = n >= req.ibHlMin;
         const sLv = rulerLevel(currScoreSpec(currentSchool), "currScore");
         scoreOk = sLv === "mid" || sLv === "high";
-        countText = countOk ? "HL 门数达标（" + n + " ≥ " + req.ibHlMin + "）" : "HL 不够（现在 " + n + " 门 HL，最少 " + req.ibHlMin + "）";
-        scoreText = scoreOk ? "IB 总分够得着竞争带" : "IB 总分还偏低，对照尺子绿段";
+        countText = countOk
+          ? L("HL 门数达标（" + n + " ≥ " + req.ibHlMin + "）", "HL count OK (" + n + " ≥ " + req.ibHlMin + ")")
+          : L("HL 不够（现在 " + n + " 门 HL，最少 " + req.ibHlMin + "）", "HL low (" + n + ", need " + req.ibHlMin + ")");
+        scoreText = scoreOk
+          ? L("IB 总分够得着竞争带", "IB total in competitive band")
+          : L("IB 总分还偏低，对照尺子绿段", "IB total low — aim for green band");
       }
       const diff = evalCourseDifficulty(req);
-      let overall = "low", title = "还没达标", icon = "📉";
-      if (countOk && scoreOk && diff.level === "high") { overall = "high"; title = "门数、分数、选课都过线"; icon = "🏆"; }
-      else if (countOk && scoreOk) { overall = "mid"; title = "数量和分数够，选课再对口一点"; icon = "🎯"; }
-      else if (countOk || scoreOk) { overall = "low"; title = "只过了一半"; icon = "📉"; }
-      if (diff.level === "none" && countOk && scoreOk) { overall = "mid"; title = "门数分数够，请勾选课程评难度"; icon = "🎯"; }
+      let overall = "low", title = L("还没达标", "Not on track yet"), icon = "📉";
+      if (countOk && scoreOk && diff.level === "high") { overall = "high"; title = L("门数、分数、选课都过线", "Count, scores, courses all pass"); icon = "🏆"; }
+      else if (countOk && scoreOk) { overall = "mid"; title = L("数量和分数够，选课再对口一点", "Count & scores OK; align courses more"); icon = "🎯"; }
+      else if (countOk || scoreOk) { overall = "low"; title = L("只过了一半", "Only half there"); icon = "📉"; }
+      if (diff.level === "none" && countOk && scoreOk) { overall = "mid"; title = L("门数分数够，请勾选课程评难度", "Count & scores OK — pick courses for difficulty"); icon = "🎯"; }
       evalEl.className = "verdict " + overall;
       evalEl.querySelector(".verdict-icon").textContent = icon;
-      document.getElementById("currEvalTitle").textContent = title;
-      document.getElementById("currEvalDesc").textContent = countText + "。" + scoreText + "。";
-      document.getElementById("currTogether").textContent =
-        "【最低线】" + req.name + " × " + currentSchool.nameZh + " · " + req.bump +
+      const titleEl = document.getElementById("currEvalTitle");
+      const descEl = document.getElementById("currEvalDesc");
+      const togetherEl = document.getElementById("currTogether");
+      titleEl.textContent = title;
+      descEl.textContent = countText + "。" + scoreText + "。";
+      togetherEl.textContent =
+        L("【最低线】", "[Minimum] ") + majorLabel(req.name) + " × " + schoolName(currentSchool) + " · " + req.bump +
         "\n· " + countText +
         "\n· " + scoreText +
-        "\n【选课难度】" + diff.title + "\n" + diff.desc +
-        (currSys === "AP" ? "\n\n这是竞争建议，不是学校官方录取线。" : "\n\n这是竞争建议，不是学校官方录取线。");
+        "\n" + L("【选课难度】", "[Course difficulty] ") + diff.title + "\n" + diff.desc +
+        "\n\n" + L("这是竞争建议，不是学校官方录取线。", "Competitive guide only — not official admission criteria.");
+      titleEl.dataset.dynamic = "1";
+      descEl.dataset.dynamic = "1";
+      togetherEl.dataset.dynamic = "1";
     }
 
     function renderTestsMajors() {
@@ -1602,7 +2357,7 @@
       MAJORS.filter((m) => m.track === track && (!q || m.name.toLowerCase().includes(q) || m.keys.includes(q))).forEach((m) => {
         const b = document.createElement("button");
         b.className = "major-chip" + (currentMajor && currentMajor.name === m.name ? " active" : "");
-        b.textContent = m.name;
+        b.textContent = majorLabel(m.name);
         b.onclick = () => {
           currentMajor = m;
           ["currCount", "currScore", "currSub"].forEach((id) => {
@@ -1623,7 +2378,7 @@
     }
 
     function openTests() {
-      document.getElementById("testsSchool").textContent = currentSchool.nameZh;
+      document.getElementById("testsSchool").textContent = schoolName(currentSchool);
       setChips(document.getElementById("currChips"), ["AP", "A-Level", "IB"], currSys, (n) => {
         currSys = n;
         const search = document.getElementById("courseSearch");
@@ -1651,9 +2406,21 @@
     }
     function refreshTests(rebuildPick) {
       const titles = {
-        AP: { count: "④ 对照门数", score: "⑤ AP 选科难度", sub: "⑥ 5 分门数" },
-        "A-Level": { count: "④ 对照门数（几门课）", score: "⑤ 对照分数（成绩组合）", sub: "A-Level 单科成绩" },
-        IB: { count: "④ 对照 HL 门数", score: "⑤ 对照 IB 总分", sub: "IB 单科分数（1–7）" }
+        AP: {
+          count: L("④ 对照门数", "④ Course count"),
+          score: L("⑤ AP 选科难度", "⑤ AP difficulty"),
+          sub: L("⑥ 5 分门数", "⑥ Count of 5s")
+        },
+        "A-Level": {
+          count: L("④ 对照门数（几门课）", "④ Course count"),
+          score: L("⑤ 对照分数（成绩组合）", "⑤ Grade combo"),
+          sub: L("A-Level 单科成绩", "A-Level per subject")
+        },
+        IB: {
+          count: L("④ 对照 HL 门数", "④ HL count"),
+          score: L("⑤ 对照 IB 总分", "⑤ IB total"),
+          sub: L("IB 单科分数（1–7）", "IB subject score (1–7)")
+        }
       };
       document.getElementById("currCountTitle").textContent = titles[currSys].count;
       document.getElementById("currScoreTitle").textContent = titles[currSys].score;
@@ -1665,9 +2432,21 @@
       document.getElementById("currSubWrap").classList.remove("hidden");
       document.getElementById("apPickWrap").classList.remove("hidden");
       const pickMeta = {
-        AP: { title: "③ 勾你的 AP 课", hint: "金色边 = 这个专业必选。难/易按 2025 年 5 分率。微积分 BC、CSA 的 5 分率会虚高。", ph: "例如：Multivariable Calculus, 学校荣誉物理" },
-        "A-Level": { title: "③ 勾你的 A-Level 课", hint: "金色边 = 这个专业的核心课。一般 3 门，有人考 4 门。", ph: "例如：Further Maths, 学校 EPQ" },
-        IB: { title: "③ 勾你的 IB 课", hint: "点一下 = SL，再点 = HL，再点取消。金色边建议 HL。", ph: "例如：Chinese A Literature HL" }
+        AP: {
+          title: L("③ 勾你的 AP 课", "③ Pick AP courses"),
+          hint: L("金色边 = 这个专业必选。难/易按 2025 年 5 分率。微积分 BC、CSA 的 5 分率会虚高。", "Gold = required. Easy/hard from 2025 5-rate. Calc BC & CSA rates skew high."),
+          ph: L("例如：Multivariable Calculus, 学校荣誉物理", "e.g. Multivariable Calculus, honors physics")
+        },
+        "A-Level": {
+          title: L("③ 勾你的 A-Level 课", "③ Pick A-Level courses"),
+          hint: L("金色边 = 这个专业的核心课。一般 3 门，有人考 4 门。", "Gold = core. Usually 3, sometimes 4."),
+          ph: L("例如：Further Maths, 学校 EPQ", "e.g. Further Maths, EPQ")
+        },
+        IB: {
+          title: L("③ 勾你的 IB 课", "③ Pick IB courses"),
+          hint: L("点一下 = SL，再点 = HL，再点取消。金色边建议 HL。", "Tap SL → HL → off. Gold suggests HL."),
+          ph: L("例如：Chinese A Literature HL", "e.g. Chinese A Literature HL")
+        }
       };
       document.getElementById("coursePickTitle").textContent = pickMeta[currSys].title;
       document.getElementById("coursePickHint").textContent = pickMeta[currSys].hint;
@@ -1677,9 +2456,13 @@
         renderCustomCourses();
       }
       const sum = document.getElementById("pickedSummary");
-      if (sum) sum.textContent = pickedSummaryText();
+      if (sum) {
+        sum.textContent = pickedSummaryText();
+        sum.dataset.dynamic = pickedCountNow() || catalog().custom.length ? "1" : "";
+        if (!sum.dataset.dynamic) delete sum.dataset.dynamic;
+      }
       document.getElementById("currRaw").textContent = sysSchoolRaw();
-      document.getElementById("langRaw").textContent = "该校原文：" + textOrDash(langSys === "TOEFL" ? currentSchool.toefl : currentSchool.ielts);
+      document.getElementById("langRaw").textContent = t("langRawPrefix") + textOrDash(langSys === "TOEFL" ? currentSchool.toefl : currentSchool.ielts);
       document.querySelectorAll("[data-test-track]").forEach((x) => x.classList.toggle("active", x.dataset.testTrack === track));
       paintRuler("sat", satSpec(currentSchool));
       paintRuler("currCount", currCountSpec(currentSchool));
@@ -1692,6 +2475,228 @@
       updateCurrTogether();
     }
 
+    function compLabel(c) { return uiLang === "en" ? c.name : (c.nameZh || c.name); }
+    function matchCompFromText(text) {
+      const low = String(text || "").toLowerCase();
+      return COMP_CATALOG.find((c) =>
+        c.aliases.some((a) => low.includes(a)) ||
+        low.includes(c.name.toLowerCase()) ||
+        (c.nameZh && low.includes(c.nameZh.toLowerCase()))
+      );
+    }
+    function compLevelLabel(level) {
+      const n = Math.round(Math.max(1, Math.min(5, level)));
+      return t("compsLevel" + n);
+    }
+    function inferUserCompLevel(item, comp) {
+      if (!comp) return 2;
+      let level = comp.level;
+      const s = String(item || "").toLowerCase();
+      if (/imo|ioi|ipho|icho|ibo|ioai|isef|sts|grand\s*award|国际|international|国家队|national\s*team/i.test(s)) level = Math.max(level, 5);
+      if (/铂金|platinum|usamo|usa\(j\)mo|usapho|usnco|usabo|camp|集训|国家|national/i.test(s)) level = Math.max(level, 4);
+      if (/金|gold/i.test(s)) level = Math.max(level, comp.level);
+      if (/银|silver/i.test(s)) level = Math.min(level, comp.level - 0.5);
+      if (/铜|bronze/i.test(s)) level = Math.min(level, comp.level - 1);
+      if (/省|regional|state|分区|district/i.test(s)) level = Math.min(level, 3);
+      if (/校|school|入门|beginner|参与/i.test(s)) level = Math.min(level, 2);
+      if (/usaco/i.test(s) && /铂|platinum/i.test(s)) level = 4;
+      if (/usaco/i.test(s) && /金|gold/i.test(s)) level = 3.5;
+      if (/amc/i.test(s) && !/aime|usamo/i.test(s)) level = Math.min(level, 2.5);
+      if (/aime/i.test(s)) level = Math.max(level, 3);
+      return Math.max(1, Math.min(5, level));
+    }
+    function compReasonText(reasons) {
+      const map = {
+        school: t("compsRecReasonSchool"),
+        major: t("compsRecReasonMajor"),
+        next: t("compsRecReasonNext"),
+        stretch: t("compsRecReasonStretch"),
+        solid: t("compsRecReasonSolid"),
+        explore: t("compsRecReasonExplore")
+      };
+      return reasons.map((r) => map[r]).filter(Boolean).join(" · ");
+    }
+    function buildCompRecommendations(parts) {
+      const schoolText = ((currentSchool.competitions || "") + " " + (currentSchool.activities || "") + " " + (currentSchool.notes || "")).toLowerCase();
+      const majorKeys = (currentMajor ? currentMajor.keys : "").toLowerCase();
+      const parsed = parts.map((item) => {
+        const comp = matchCompFromText(item);
+        return { item, comp, level: inferUserCompLevel(item, comp) };
+      });
+      const userCompIds = new Set(parsed.filter((p) => p.comp).map((p) => p.comp.id));
+      const fieldMaxLevel = {};
+      parsed.forEach((p) => {
+        if (!p.comp) return;
+        fieldMaxLevel[p.comp.field] = Math.max(fieldMaxLevel[p.comp.field] || 0, p.level);
+      });
+      const overallLevel = parsed.filter((p) => p.comp).reduce((m, p) => Math.max(m, p.level), 0) || 2;
+      const candidates = [];
+      COMP_CATALOG.forEach((comp) => {
+        if (userCompIds.has(comp.id)) return;
+        let score = 0;
+        const reasons = [];
+        const inSchool = comp.aliases.some((a) => schoolText.includes(a));
+        const inMajor = (comp.majorKeys || []).some((k) => majorKeys.includes(k));
+        const fieldLevel = fieldMaxLevel[comp.field];
+        const refLevel = fieldLevel != null ? fieldLevel : overallLevel;
+        const diff = comp.level - refLevel;
+        if (inSchool) { score += 5; reasons.push("school"); }
+        if (inMajor) { score += 3; if (!reasons.includes("major")) reasons.push("major"); }
+        if (fieldLevel != null) {
+          if (diff >= 0 && diff <= 1.2) { score += 4; reasons.push("next"); }
+          else if (diff > 1.2 && diff <= 2.2) { score += 2; reasons.push("stretch"); }
+          else if (diff >= -1 && diff < 0) { score += 2; reasons.push("solid"); }
+        } else if (inSchool || inMajor) {
+          score += 2;
+          reasons.push("explore");
+        }
+        if (score >= 4) candidates.push({ comp, score, reasons, refLevel, diff });
+      });
+      return candidates.sort((a, b) => b.score - a.score || a.comp.level - b.comp.level).slice(0, 6);
+    }
+    function renderCompRecommendations(parts) {
+      const wrap = document.getElementById("compRecommend");
+      if (!wrap) return;
+      const recs = buildCompRecommendations(parts);
+      if (!recs.length) {
+        wrap.classList.remove("hidden");
+        wrap.innerHTML = `<p class="comp-rec-title">${escapeHtml(t("compsRecTitle"))}</p><p class="comp-rec-empty">${escapeHtml(t("compsRecEmpty"))}</p>`;
+        return;
+      }
+      const items = recs.map(({ comp, reasons, refLevel }) => {
+        const why = compReasonText(reasons);
+        const lvl = compLevelLabel(comp.level);
+        return `<div class="comp-rec-item">
+          <b>${escapeHtml(compLabel(comp))}</b>
+          <div class="comp-rec-meta">${escapeHtml(t("compsRecYourLevel"))}: ${escapeHtml(lvl)}${why ? " · " + escapeHtml(why) : ""}</div>
+          <a href="${escapeHtml(comp.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("compsRecOfficial"))} ${escapeHtml(comp.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>
+        </div>`;
+      }).join("");
+      wrap.classList.remove("hidden");
+      wrap.innerHTML = `<p class="comp-rec-title">${escapeHtml(t("compsRecTitle"))}</p><div class="comp-rec-list">${items}</div>`;
+    }
+    function hideCompRecommendations() {
+      const wrap = document.getElementById("compRecommend");
+      if (wrap) { wrap.classList.add("hidden"); wrap.innerHTML = ""; }
+    }
+    function hideCompAwardRequirements() {
+      const wrap = document.getElementById("compAwardWrap");
+      if (wrap) { wrap.classList.add("hidden"); wrap.innerHTML = ""; }
+    }
+    function schoolQsBand(school) {
+      const qs = Number(school && school.qs) || 80;
+      if (qs <= 15) return "top15";
+      if (qs <= 30) return "top30";
+      if (qs <= 50) return "top50";
+      return "default";
+    }
+    function schoolBandLabel(band) {
+      const map = {
+        top15: t("compsAwardBandTop15"),
+        top30: t("compsAwardBandTop30"),
+        top50: t("compsAwardBandTop50"),
+        default: t("compsAwardBandDefault")
+      };
+      return map[band] || map.default;
+    }
+    function parseUserAwardTier(item) {
+      const s = String(item || "").toLowerCase();
+      if (/imo|ioi|ipho|icho|ibo|ioai|国际.*奖牌|intl.*medal|gold medal|银牌.*国际|bronze medal/i.test(s) && /奖|medal|牌|金|银|铜|gold|silver|bronze/i.test(s)) {
+        return { tier: 5, label: L("国际/奖牌级", "Intl / medal level"), specified: true };
+      }
+      if (/国家队|national team|camp|集训|usamo|usapho|usnco|usabo|platinum|铂金|grand award|best of category|特等奖|国一|national first|top 40|finalist|semifinalist/i.test(s)) {
+        return { tier: 4, label: L("全国/顶尖级", "National / elite"), specified: true };
+      }
+      if (/金|gold|国二|national|全国赛|决赛|distinction|high distinction|州冠军|state champion|toc/i.test(s)) {
+        return { tier: 3.5, label: L("全国金/决赛级", "National gold / finals"), specified: true };
+      }
+      if (/银|silver|国三|honorable|commended|省一|state first|区域冠军|regional winner/i.test(s)) {
+        return { tier: 3, label: L("银/省州级", "Silver / state level"), specified: true };
+      }
+      if (/铜|bronze|省二|省三|district|分区|qualified|晋级|aime|round 2|round2/i.test(s)) {
+        return { tier: 2.5, label: L("铜/晋级级", "Bronze / qualification"), specified: true };
+      }
+      if (/参与|参加|校|school|beginner|入门|省赛|regional|district/i.test(s)) {
+        return { tier: 2, label: L("参与/区域级", "Participation / regional"), specified: true };
+      }
+      return { tier: null, label: L("未写明具体奖项", "Award level not specified"), specified: false };
+    }
+    function getCompAwardBarText(comp, band) {
+      const spec = COMP_AWARD_BARS[comp.id];
+      if (spec && spec[band]) return uiLang === "en" ? spec[band].en : spec[band].zh;
+      const fieldSpec = FIELD_AWARD_BARS[comp.field];
+      if (fieldSpec && fieldSpec[band]) return uiLang === "en" ? fieldSpec[band].en : fieldSpec[band].zh;
+      const offset = { top15: 0, top30: -0.5, top50: -1, default: -1.5 }[band] || -1;
+      const need = Math.max(1, comp.level + offset);
+      return L("建议达到「", "Aim for 「") + compLevelLabel(Math.round(need)) + L("」档或以上，并与专业强相关。", "」 tier or above, major-linked.");
+    }
+    function minAwardTierForComp(comp, band) {
+      const spec = COMP_AWARD_MIN_TIER[comp.id];
+      if (spec && spec[band] != null) return spec[band];
+      const offset = { top15: 0, top30: -0.5, top50: -1, default: -1.5 }[band] || -1;
+      return Math.max(1.5, comp.level + offset);
+    }
+    function extractSchoolAwardSnippet(school, comp) {
+      const chunks = [school.competitions, school.notes, school.activities].filter(Boolean);
+      for (let i = 0; i < chunks.length; i++) {
+        const segments = String(chunks[i]).split(/[。；;\n]/);
+        for (let j = 0; j < segments.length; j++) {
+          const seg = segments[j].trim();
+          if (!seg) continue;
+          const low = seg.toLowerCase();
+          if (comp && comp.aliases.some((a) => low.includes(a))) return seg;
+          if (/medalist|奖牌|medal|奥赛.*有利|favorable.*olympiad|high-level academic/i.test(seg)) {
+            if (comp && comp.level >= 3) return seg;
+          }
+        }
+      }
+      return "";
+    }
+    function judgeAwardFit(userAward, minTier) {
+      if (!userAward.specified || userAward.tier == null) return "unknown";
+      if (userAward.tier >= minTier) return "high";
+      if (userAward.tier >= minTier - 0.8) return "mid";
+      return "low";
+    }
+    function awardVerdictText(fit) {
+      if (fit === "high") return t("compsAwardVerdictHigh");
+      if (fit === "mid") return t("compsAwardVerdictMid");
+      if (fit === "low") return t("compsAwardVerdictLow");
+      return t("compsAwardVerdictUnknown");
+    }
+    function awardVerdictClass(fit) {
+      return "comp-award-verdict-" + (fit || "unknown");
+    }
+    function renderCompAwardRequirements(parts) {
+      const wrap = document.getElementById("compAwardWrap");
+      if (!wrap || !currentSchool) return;
+      const band = schoolQsBand(currentSchool);
+      const bandLabel = schoolBandLabel(band);
+      const items = parts.map((item) => {
+        const comp = matchCompFromText(item);
+        if (!comp) {
+          return `<div class="comp-rec-item"><b>${escapeHtml(item)}</b><div class="comp-rec-meta">${escapeHtml(t("compsAwardNoComp"))}</div></div>`;
+        }
+        const userAward = parseUserAwardTier(item);
+        const minTier = minAwardTierForComp(comp, band);
+        const fit = judgeAwardFit(userAward, minTier);
+        const barText = getCompAwardBarText(comp, band);
+        const snippet = extractSchoolAwardSnippet(currentSchool, comp);
+        let html = `<div class="comp-rec-item"><b>${escapeHtml(compLabel(comp))}</b>`;
+        html += `<div class="comp-rec-meta">${escapeHtml(t("compsAwardYour"))}: ${escapeHtml(userAward.label)}</div>`;
+        html += `<div class="comp-rec-meta">${escapeHtml(t("compsAwardNeed"))}（${escapeHtml(bandLabel)}）: ${escapeHtml(barText)}</div>`;
+        if (snippet) html += `<div class="comp-rec-meta">${escapeHtml(t("compsAwardSchoolNote"))}: ${escapeHtml(snippet)}</div>`;
+        html += `<div class="comp-rec-meta ${awardVerdictClass(fit)}">${escapeHtml(awardVerdictText(fit))}</div>`;
+        if (comp.url) {
+          html += `<a href="${escapeHtml(comp.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("compsRecOfficial"))} ${escapeHtml(comp.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>`;
+        }
+        html += `</div>`;
+        return html;
+      }).join("");
+      wrap.classList.remove("hidden");
+      wrap.innerHTML = `<p class="comp-rec-title">${escapeHtml(t("compsAwardTitle"))}</p><div class="comp-rec-list">${items}</div>`;
+    }
+
     function renderMajors() {
       const q = (document.getElementById("majorSearch").value || "").trim().toLowerCase();
       const wrap = document.getElementById("majorWrap");
@@ -1699,7 +2704,7 @@
       MAJORS.filter((m) => m.track === track && (!q || m.name.toLowerCase().includes(q) || m.keys.includes(q))).forEach((m) => {
         const b = document.createElement("button");
         b.className = "major-chip" + (currentMajor && currentMajor.name === m.name ? " active" : "");
-        b.textContent = m.name;
+        b.textContent = majorLabel(m.name);
         b.onclick = () => { currentMajor = m; renderMajors(); updateCompSchoolBox(); };
         wrap.appendChild(b);
       });
@@ -1715,40 +2720,54 @@
       tokenizeSchoolComps(currentSchool).forEach((c) => {
         const span = document.createElement("span");
         span.className = "tag hot";
-        span.textContent = c.name;
+        span.textContent = compLabel(c);
         tags.appendChild(span);
       });
       if (currentMajor) {
-        document.getElementById("majorHint").textContent = "当前专业：" + currentMajor.name + "。对照时会同时看「该校点名」和「该专业常见竞赛」。";
+        document.getElementById("majorHint").textContent = L("当前专业：", "Major: ") + majorLabel(currentMajor.name) + L("。对照时会同时看「该校点名」和「该专业常见竞赛」。", ". Checks school mentions and common comps for this major.");
+      } else {
+        document.getElementById("majorHint").textContent = t("majorHintEmpty");
       }
+      if (document.getElementById("compResult") && document.getElementById("compResult").dataset.dynamic === "1") reviewComps();
     }
     function openComps() {
-      document.getElementById("compsSchool").textContent = currentSchool.nameZh;
+      document.getElementById("compsSchool").textContent = schoolName(currentSchool);
       renderMajors();
       updateCompSchoolBox();
+      hideCompRecommendations();
+      hideCompAwardRequirements();
       showView("comps");
     }
     function reviewComps() {
       const raw = document.getElementById("compInput").value;
       const parts = raw.split(/[,，、\n]/).map((x) => x.trim()).filter(Boolean);
+      const resultEl = document.getElementById("compResult");
       if (!parts.length) {
-        document.getElementById("compResult").textContent = "先输入至少一个竞赛。";
+        resultEl.textContent = L("先输入至少一个竞赛。", "Enter at least one competition.");
+        delete resultEl.dataset.dynamic;
+        hideCompRecommendations();
+        hideCompAwardRequirements();
         return;
       }
       const schoolText = ((currentSchool.competitions || "") + " " + (currentSchool.activities || "")).toLowerCase();
       const majorKeys = (currentMajor ? currentMajor.keys : "").toLowerCase();
       const lines = parts.map((item) => {
-        const low = item.toLowerCase();
-        const hitBank = COMP_BANK.find((c) => c.aliases.some((a) => low.includes(a)) || low.includes(c.name.toLowerCase()));
-        const inSchool = hitBank ? hitBank.aliases.some((a) => schoolText.includes(a)) : schoolText.includes(low);
-        const inMajor = hitBank ? hitBank.aliases.some((a) => majorKeys.includes(a)) : majorKeys.split(" ").some((k) => k && low.includes(k));
-        if (inSchool) return "● " + item + " → 该校竞赛重点里点过，相关度高。";
-        if (inMajor) return "● " + item + " → 学校原文没点名，但和你选的「" + currentMajor.name + "」比较对口。";
-        return "● " + item + " → 库里没把它标成这所学校的热门。不代表没用，但要讲清和专业的关系。";
+        const hitBank = matchCompFromText(item);
+        const lvlNote = hitBank ? L("（估测 ", " (est. ") + compLevelLabel(inferUserCompLevel(item, hitBank)) + L("）", ")") : "";
+        const inSchool = hitBank ? hitBank.aliases.some((a) => schoolText.includes(a)) : schoolText.includes(item.toLowerCase());
+        const inMajor = hitBank
+          ? (hitBank.majorKeys || []).some((k) => majorKeys.includes(k))
+          : majorKeys.split(" ").some((k) => k && item.toLowerCase().includes(k));
+        if (inSchool) return "● " + item + lvlNote + L(" → 该校竞赛重点里点过，相关度高。", " → Mentioned in school comp focus — high relevance.");
+        if (inMajor && currentMajor) return "● " + item + lvlNote + L(" → 学校原文没点名，但和你选的「", " → Not in school text but fits ") + majorLabel(currentMajor.name) + L("」比较对口。", ".");
+        return "● " + item + lvlNote + L(" → 库里没把它标成这所学校的热门。不代表没用，但要讲清和专业的关系。", " → Not a hot comp for this school — explain link to major.");
       });
-      document.getElementById("compResult").textContent =
-        "对照 " + currentSchool.nameZh + (currentMajor ? " · " + currentMajor.name : "") + "\n\n" + lines.join("\n") +
-        "\n\n学校原文：" + textOrDash(currentSchool.competitions);
+      resultEl.textContent =
+        L("对照 ", "Check ") + schoolName(currentSchool) + (currentMajor ? " · " + majorLabel(currentMajor.name) : "") + "\n\n" + lines.join("\n") +
+        "\n\n" + t("schoolRawPrefix") + textOrDash(currentSchool.competitions);
+      resultEl.dataset.dynamic = "1";
+      renderCompAwardRequirements(parts);
+      renderCompRecommendations(parts);
     }
 
     function themesIn(text) {
@@ -1756,8 +2775,7 @@
       return ACT_THEMES.filter((th) => th.words.some((w) => t.includes(w.toLowerCase())));
     }
     function openActs() {
-      document.getElementById("actsSchool").textContent = currentSchool.nameZh;
-      document.getElementById("actFocus").textContent = "该校活动重点：" + textOrDash(currentSchool.activities);
+      refreshActsView();
       document.getElementById("actBadge").classList.remove("show");
       showView("acts");
     }
@@ -1766,41 +2784,50 @@
       const school = currentSchool;
       const v = document.getElementById("actVerdict");
       const badge = document.getElementById("actBadge");
+      const titleEl = document.getElementById("actTitle");
+      const descEl = document.getElementById("actDesc");
+      const resultEl = document.getElementById("actResult");
       if (text.length < 12) {
         v.className = "verdict none";
-        document.getElementById("actTitle").textContent = "写具体一点";
-        document.getElementById("actDesc").textContent = "至少写清：你做了什么、你的角色、结果。";
-        document.getElementById("actResult").textContent = "提示词不够，审核停在这里。";
+        titleEl.textContent = L("写具体一点", "Be more specific");
+        descEl.textContent = L("至少写清：你做了什么、你的角色、结果。", "Include what you did, your role, and outcomes.");
+        resultEl.textContent = L("提示词不够，审核停在这里。", "Too short to review.");
         badge.classList.remove("show");
+        delete titleEl.dataset.dynamic;
+        delete descEl.dataset.dynamic;
+        delete resultEl.dataset.dynamic;
         return;
       }
       const want = themesIn(school.activities + " " + school.notes + " " + school.competitions);
       const got = themesIn(text);
       const overlap = want.filter((w) => got.some((g) => g.key === w.key));
       const missing = want.filter((w) => !got.some((g) => g.key === w.key)).slice(0, 3);
-      let level = "low", title = "方向有点偏", icon = "📉";
-      if (overlap.length >= 2 || (overlap.length === 1 && got.length >= 2)) { level = "mid"; title = "基本符合"; icon = "🎯"; }
-      if (overlap.length >= 3) { level = "high"; title = "很贴这所学校"; icon = "🏆"; }
-      if (!want.length) { level = "none"; title = "学校没写细活动画像"; icon = "ℹ️"; }
+      let level = "low", title = L("方向有点偏", "Direction off"), icon = "📉";
+      if (overlap.length >= 2 || (overlap.length === 1 && got.length >= 2)) { level = "mid"; title = L("基本符合", "Mostly aligned"); icon = "🎯"; }
+      if (overlap.length >= 3) { level = "high"; title = t("actBadgeTitle"); icon = "🏆"; }
+      if (!want.length) { level = "none"; title = L("学校没写细活动画像", "School has no detailed activity profile"); icon = "ℹ️"; }
       v.className = "verdict " + level;
       v.querySelector(".verdict-icon").textContent = icon;
-      document.getElementById("actTitle").textContent = title;
-      document.getElementById("actDesc").textContent = overlap.length
-        ? "对上的关键词：" + overlap.map((x) => x.words[x.words.length - 1]).join("、")
-        : "和该校公开活动重点几乎没对上。";
+      titleEl.textContent = title;
+      descEl.textContent = overlap.length
+        ? L("对上的关键词：", "Matched keywords: ") + overlap.map((x) => x.words[x.words.length - 1]).join("、")
+        : L("和该校公开活动重点几乎没对上。", "Little overlap with school's activity focus.");
       badge.classList.toggle("show", level === "high");
 
       const tips = [];
-      tips.push("【符合的地方】");
-      if (overlap.length) overlap.forEach((x) => tips.push("· 你的描述碰到了这所学校看重的：" + x.words.slice(-2).join(" / ")));
-      else tips.push("· 暂时没对上。先改活动方向，或把和专业相关的部分写清楚。");
-      tips.push("【可以怎么改】");
-      if (missing.length) missing.forEach((x) => tips.push("· 这所学校还提到 " + x.words.slice(-2).join(" / ") + "。如果你真实做过，请补进描述；没做过不要编。"));
-      if (!/结果|奖|名|人|周|年|小时/.test(text)) tips.push("· 补上可验证的结果：持续多久、影响了谁、有没有作品/奖项。");
-      if (!/我|负责|带队|设计|写/.test(text)) tips.push("· 写清你的角色，避免只写社团名字。");
-      tips.push("【该校原文提示词】");
+      tips.push(L("【符合的地方】", "[What fits]"));
+      if (overlap.length) overlap.forEach((x) => tips.push(L("· 你的描述碰到了这所学校看重的：", "· Matches school focus: ") + x.words.slice(-2).join(" / ")));
+      else tips.push(L("· 暂时没对上。先改活动方向，或把和专业相关的部分写清楚。", "· No match yet — adjust direction or clarify major link."));
+      tips.push(L("【可以怎么改】", "[How to improve]"));
+      if (missing.length) missing.forEach((x) => tips.push(L("· 这所学校还提到 ", "· School also mentions ") + x.words.slice(-2).join(" / ") + L("。如果你真实做过，请补进描述；没做过不要编。", ". Add if true; don't fabricate.")));
+      if (!/结果|奖|名|人|周|年|小时|result|award|week|year|hour/i.test(text)) tips.push(L("· 补上可验证的结果：持续多久、影响了谁、有没有作品/奖项。", "· Add verifiable outcomes: duration, impact, work/awards."));
+      if (!/我|负责|带队|设计|写|I |lead|design|wrote/i.test(text)) tips.push(L("· 写清你的角色，避免只写社团名字。", "· State your role — not just club name."));
+      tips.push(L("【该校原文提示词】", "[School source text]"));
       tips.push(textOrDash(school.activities));
-      document.getElementById("actResult").textContent = tips.join("\n");
+      resultEl.textContent = tips.join("\n");
+      titleEl.dataset.dynamic = "1";
+      descEl.dataset.dynamic = "1";
+      resultEl.dataset.dynamic = "1";
     }
 
     document.getElementById("satRuler").innerHTML = rulerHTML("sat");
@@ -1876,7 +2903,11 @@
     document.getElementById("compBtn").onclick = reviewComps;
     document.getElementById("actBtn").onclick = reviewAct;
 
-    renderHome();
+    document.getElementById("langToggle").onclick = () => setLang(uiLang === "en" ? "zh" : "en");
+    try { setLang(uiLang); } catch (e) {
+      console.error("setLang failed:", e);
+      renderHome();
+    }
   </script>
 </body>
 </html>
