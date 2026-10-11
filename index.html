@@ -558,15 +558,139 @@
       html[lang="zh-CN"] .module-grid { grid-template-columns: 1fr; }
     }
 
+    /* ── 封面 + 操作指南 ── */
+    body.on-intro .top-nav,
+    body.on-intro .top-nav-sep { display: none; }
+    .cover {
+      min-height: calc(100vh - 110px);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 12px 0 28px;
+    }
+    .cover-panel {
+      background: var(--bg-card);
+      color: var(--text-on-card);
+      border: 2px solid rgba(201, 168, 108, 0.5);
+      border-radius: 20px;
+      padding: 36px 28px 32px;
+      box-shadow: 0 16px 40px rgba(128, 0, 32, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .cover-panel::before,
+    .cover-panel::after {
+      content: "";
+      position: absolute;
+      width: 22px; height: 22px;
+      border: 2px solid rgba(201, 168, 108, 0.7);
+      pointer-events: none;
+    }
+    .cover-panel::before { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+    .cover-panel::after { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+    .cover-kicker {
+      margin: 0 0 12px; color: var(--gold); font-size: 13px;
+      letter-spacing: 0.22em; font-weight: 700;
+    }
+    .cover-title {
+      margin: 0 0 8px; font-size: 2rem; line-height: 1.2;
+      color: var(--cream); letter-spacing: 0.04em;
+    }
+    .cover-sub {
+      margin: 0 0 8px; color: var(--muted-on-card); font-size: 1.02rem; line-height: 1.7;
+    }
+    .cover-scope {
+      margin: 0 0 18px; color: var(--gold); font-size: 13px; line-height: 1.5; font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .cover-points {
+      list-style: none; margin: 0 0 22px; padding: 0;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .cover-points li {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(250, 246, 240, 0.08);
+      border: 1px solid rgba(201, 168, 108, 0.28);
+      color: var(--text-on-card); font-size: 0.95rem; line-height: 1.55;
+    }
+    .cover-points .n {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px;
+      display: grid; place-items: center;
+      background: var(--gold); color: var(--burgundy); font-weight: 800; font-size: 13px;
+    }
+    .cover-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .cover-btn {
+      appearance: none; border: 0; cursor: pointer;
+      border-radius: 12px; padding: 14px 22px; font-size: 16px; font-weight: 800;
+      background: var(--cream); color: var(--burgundy);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+    .cover-btn:hover { filter: brightness(0.98); transform: translateY(-1px); }
+    .cover-btn.ghost {
+      background: transparent; color: var(--cream);
+      border: 1px solid rgba(255, 246, 232, 0.45);
+      box-shadow: none;
+    }
+    .cover-note {
+      margin: 18px 0 0; color: rgba(255, 248, 245, 0.62); font-size: 12px; line-height: 1.5;
+    }
+    .guide-head { margin-bottom: 14px; }
+    .guide-progress {
+      display: flex; gap: 6px; margin: 12px 0 18px; flex-wrap: wrap;
+    }
+    .guide-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(128, 0, 32, 0.18); border: 1px solid rgba(128, 0, 32, 0.2);
+    }
+    .guide-dot.on { background: var(--burgundy); border-color: var(--gold); }
+    .guide-dot.done { background: var(--gold); border-color: var(--gold); }
+    .guide-card {
+      background: var(--bg-card); color: var(--text-on-card);
+      border: 2px solid rgba(201, 168, 108, 0.45);
+      border-radius: 18px; padding: 22px 18px 20px;
+      box-shadow: 0 12px 32px rgba(128, 0, 32, 0.15);
+    }
+    .guide-step-tag {
+      display: inline-block; margin: 0 0 10px; padding: 4px 10px;
+      border-radius: 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.12em;
+      color: var(--burgundy); background: var(--gold);
+    }
+    .guide-card h2 {
+      margin: 0 0 10px; font-size: 1.35rem; color: var(--cream); letter-spacing: 0.08em;
+    }
+    .guide-card p {
+      margin: 0; color: var(--muted-on-card); font-size: 0.98rem; line-height: 1.75;
+    }
+    .guide-tip {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(250, 246, 240, 0.08);
+      border: 1px dashed rgba(201, 168, 108, 0.4);
+      color: var(--cream); font-size: 0.92rem; line-height: 1.6;
+    }
+    .guide-actions {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;
+    }
+    .guide-actions .primary { margin-top: 0; width: auto; min-width: 120px; }
+    .guide-skip {
+      appearance: none; border: 0; background: transparent; cursor: pointer;
+      color: var(--burgundy); font-size: 14px; font-weight: 700; padding: 10px 4px;
+    }
+    html[lang="zh-CN"] .cover-panel,
+    html[lang="zh-CN"] .guide-card { border-radius: 8px; }
+    html[lang="zh-CN"] .cover-title { letter-spacing: 0.12em; }
+    html[lang="zh-CN"] .cover-btn,
+    html[lang="zh-CN"] .guide-actions .primary { border-radius: 6px; }
+
     @media (max-width: 480px) {
       h1 { font-size: 1.4rem; }
       .region-grid { grid-template-columns: 1fr; }
       .top-brand { font-size: 11px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
       .top-nav-btn { padding: 4px 8px; font-size: 11px; }
+      .cover-title { font-size: 1.55rem; }
+      .cover-panel { padding: 28px 18px 24px; }
     }
   </style>
 </head>
-<body>
+<body class="on-intro">
   <header class="top-bar">
     <button type="button" class="top-brand" id="navBrand">HardSoft Compass</button>
     <nav class="top-nav" id="topNav" aria-label="Main navigation">
@@ -583,10 +707,51 @@
     </div>
   </header>
   <div class="wrap">
-    <section class="view show" id="viewHome">
+    <section class="view show" id="viewCover">
+      <div class="cover">
+        <div class="cover-panel">
+          <p class="cover-kicker" data-i18n="coverKicker">留学定位指南</p>
+          <h1 class="cover-title" data-i18n="coverTitle">HardSoft Compass</h1>
+          <p class="cover-sub" data-i18n="coverSub">对照目标大学，看清你的标化、竞赛、活动差在哪里，下一步该补什么。</p>
+          <p class="cover-scope" data-i18n="coverScope">目前针对 QS 排名前 100 的学校。</p>
+          <ul class="cover-points">
+            <li><span class="n">1</span><span data-i18n="coverPoint1">先选国籍，系统按你的身份判断能不能申这所学校。</span></li>
+            <li><span class="n">2</span><span data-i18n="coverPoint2">搜索目标大学（QS2026 Top100），进入该校对照页。</span></li>
+            <li><span class="n">3</span><span data-i18n="coverPoint3">用「标化 / 竞赛 / 活动」三把尺，对照公开标准与建议。</span></li>
+          </ul>
+          <div class="cover-actions">
+            <button type="button" class="cover-btn" id="coverStart" data-i18n="coverStart">开始</button>
+            <button type="button" class="cover-btn ghost" id="coverSkipGuide" data-i18n="coverSkipGuide">跳过指南，直接进入</button>
+          </div>
+          <p class="cover-note" data-i18n="coverNote">数据来自 QS2026 Top100。区间和建议仅供参考，不是录取保证。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="viewGuide">
+      <div class="guide-head">
+        <p class="eyebrow" data-i18n="guideEyebrow">操作指南</p>
+        <h1 data-i18n="guideTitle">五步上手</h1>
+        <p class="lead" data-i18n="guideLead">跟着下面走一遍，就知道这个工具怎么用。</p>
+        <div class="guide-progress" id="guideProgress" aria-hidden="true"></div>
+      </div>
+      <div class="guide-card" id="guideCard">
+        <span class="guide-step-tag" id="guideStepTag">第 1 步</span>
+        <h2 id="guideStepTitle">先选国籍</h2>
+        <p id="guideStepBody">首页点你的申请身份。后面所有「能不能申」都按这个身份判断。</p>
+        <div class="guide-tip" id="guideStepTip">提示：没选国籍时，点学校或模块会先提醒你回来选。</div>
+      </div>
+      <div class="guide-actions">
+        <button type="button" class="primary" id="guideNext" data-i18n="guideNext">下一步</button>
+        <button type="button" class="guide-skip" id="guideSkip" data-i18n="guideSkip">跳过指南</button>
+      </div>
+    </section>
+
+    <section class="view" id="viewHome">
       <div class="eyebrow">标化 · 竞赛 · 活动</div>
       <h1>HardSoft Compass</h1>
       <p class="lead">先选国籍，再选留学地区。点学校时，这个身份申不了会提示。</p>
+      <p style="margin:10px 0 0;"><button type="button" class="guide-skip" id="homeOpenGuide" style="padding:0;">查看操作指南 →</button></p>
       <div class="card" id="homeNationCard">
         <p class="target-line">① 你的国籍 / 申请身份</p>
         <p class="hint">必须先选。后面只按这个身份判断能不能申。</p>
@@ -777,6 +942,39 @@
     ];
     let uiLang = localStorage.getItem("hsc-lang") || "zh";
     const STR = {
+      coverKicker: { zh: "留学定位指南", en: "College positioning guide" },
+      coverTitle: { zh: "HardSoft Compass", en: "HardSoft Compass" },
+      coverSub: { zh: "对照目标大学，看清你的标化、竞赛、活动差在哪里，下一步该补什么。", en: "Compare your tests, competitions, and activities against a target university — and see what to improve next." },
+      coverScope: { zh: "目前针对 QS 排名前 100 的学校。", en: "Currently covers QS Top 100 universities." },
+      coverPoint1: { zh: "先选国籍，系统按你的身份判断能不能申这所学校。", en: "Pick nationality first — eligibility is checked against your status." },
+      coverPoint2: { zh: "搜索目标大学（QS2026 Top100），进入该校对照页。", en: "Search a target school (QS2026 Top 100) and open its checklist." },
+      coverPoint3: { zh: "用「标化 / 竞赛 / 活动」三把尺，对照公开标准与建议。", en: "Use Tests / Competitions / Activities rulers against published standards." },
+      coverStart: { zh: "开始", en: "Start" },
+      coverSkipGuide: { zh: "跳过指南，直接进入", en: "Skip guide & enter" },
+      coverNote: { zh: "数据来自 QS2026 Top100。区间和建议仅供参考，不是录取保证。", en: "Data: QS2026 Top 100. Ranges are guides, not admission guarantees." },
+      guideEyebrow: { zh: "操作指南", en: "How to use" },
+      guideTitle: { zh: "五步上手", en: "5 quick steps" },
+      guideLead: { zh: "跟着下面走一遍，就知道这个工具怎么用。", en: "Follow these steps once — you'll know the whole flow." },
+      guideNext: { zh: "下一步", en: "Next" },
+      guideFinish: { zh: "开始使用", en: "Get started" },
+      guideSkip: { zh: "跳过指南", en: "Skip guide" },
+      guideStepTag: { zh: "第 {n} 步", en: "Step {n}" },
+      guideHomeLink: { zh: "查看操作指南 →", en: "View guide →" },
+      guide1Title: { zh: "先选国籍", en: "Pick nationality" },
+      guide1Body: { zh: "在首页点你的申请身份（如中国大陆、美国等）。后面所有「能不能申」都按这个身份判断。", en: "On the home page, choose your application status. Eligibility checks use this status." },
+      guide1Tip: { zh: "提示：没选国籍时，点学校或模块会先提醒你回来选。", en: "Tip: Without a nationality, school/module clicks will send you back here." },
+      guide2Title: { zh: "选目标学校", en: "Choose a school" },
+      guide2Body: { zh: "点顶栏「学校」搜索校名，或在首页点留学地区（美国 / 英国 / 香港等）再挑学校。", en: "Use top-nav Schools to search, or pick a region on home and choose a school." },
+      guide2Tip: { zh: "提示：可搜中文名或英文名，例如「MIT」「剑桥」。", en: "Tip: Search Chinese or English names, e.g. MIT or Cambridge." },
+      guide3Title: { zh: "对照标化", en: "Check tests" },
+      guide3Body: { zh: "进学校后点「标化」：选专业与课程体系（AP / A-Level / IB），拖动尺子看你和该校区间差多少。", en: "Open Tests: pick major and curriculum (AP / A-Level / IB), then drag rulers vs school ranges." },
+      guide3Tip: { zh: "提示：SAT 单独一把尺；托福 / 雅思二选一即可。", en: "Tip: SAT is separate; pick either TOEFL or IELTS." },
+      guide4Title: { zh: "对照竞赛", en: "Check competitions" },
+      guide4Body: { zh: "点「竞赛」：先选文理方向，输入你的竞赛与奖项，看该校是否点名、还缺哪一档。", en: "Open Competitions: pick STEM/Humanities, enter awards, see school mentions and gaps." },
+      guide4Tip: { zh: "提示：写清奖项更准，例如 USACO金、AMC12+AIME。", en: "Tip: Include award levels, e.g. USACO Gold, AMC12+AIME." },
+      guide5Title: { zh: "对照活动", en: "Check activities" },
+      guide5Body: { zh: "点「活动」：写下你的活动经历，对照该校活动重点，看匹配度和改进建议。", en: "Open Activities: describe your experience, match school focus, get improvement tips." },
+      guide5Tip: { zh: "提示：写具体一点（角色、时长、成果），对照会更有用。", en: "Tip: Be specific (role, duration, impact) for better matching." },
       homeEyebrow: { zh: "标化 · 竞赛 · 活动", en: "Tests · Comps · Activities" },
       homeLead: { zh: "先选国籍，再选留学地区。点学校时，这个身份申不了会提示。", en: "Pick nationality, then region. Ineligible schools will show a notice." },
       homeNationTitle: { zh: "① 你的国籍 / 申请身份", en: "① Your nationality / status" },
@@ -1044,10 +1242,14 @@
       const majorHintEl = document.getElementById("majorHint");
       if (majorHintEl && !currentMajor) majorHintEl.textContent = t("majorHintEmpty");
       if (views.tests.classList.contains("show") && currentSchool) refreshTests(false);
+      if (views.guide && views.guide.classList.contains("show")) renderGuide();
+      const homeGuideLink = document.getElementById("homeOpenGuide");
+      if (homeGuideLink) homeGuideLink.textContent = t("guideHomeLink");
       updateTopNav();
     }
     function refreshDynamicUI() {
       renderHome();
+      if (views.guide.classList.contains("show")) renderGuide();
       if (views.list.classList.contains("show")) {
         if (listMode === "global") refreshListView();
         else if (currentRegion) openList(currentRegion);
@@ -1624,10 +1826,20 @@
     let currentMajor = MAJORS[0];
     let lastModule = "";
     let userNation = "";
-    let currentViewName = "home";
+    let currentViewName = "cover";
     let navFocus = "home";
+    let guideStep = 0;
+    const GUIDE_KEYS = [
+      { title: "guide1Title", body: "guide1Body", tip: "guide1Tip" },
+      { title: "guide2Title", body: "guide2Body", tip: "guide2Tip" },
+      { title: "guide3Title", body: "guide3Body", tip: "guide3Tip" },
+      { title: "guide4Title", body: "guide4Body", tip: "guide4Tip" },
+      { title: "guide5Title", body: "guide5Body", tip: "guide5Tip" }
+    ];
 
     const views = {
+      cover: document.getElementById("viewCover"),
+      guide: document.getElementById("viewGuide"),
       home: document.getElementById("viewHome"),
       list: document.getElementById("viewList"),
       hub: document.getElementById("viewHub"),
@@ -1636,12 +1848,43 @@
       acts: document.getElementById("viewActs")
     };
 
+    function setIntroChrome(name) {
+      document.body.classList.toggle("on-intro", name === "cover" || name === "guide");
+    }
+    function enterAppHome() {
+      navFocus = "home";
+      showView("home");
+      window.scrollTo(0, 0);
+    }
+    function renderGuide() {
+      const step = GUIDE_KEYS[guideStep] || GUIDE_KEYS[0];
+      const tag = t("guideStepTag").replace("{n}", String(guideStep + 1));
+      document.getElementById("guideStepTag").textContent = tag;
+      document.getElementById("guideStepTitle").textContent = t(step.title);
+      document.getElementById("guideStepBody").textContent = t(step.body);
+      document.getElementById("guideStepTip").textContent = t(step.tip);
+      document.getElementById("guideNext").textContent = guideStep >= GUIDE_KEYS.length - 1 ? t("guideFinish") : t("guideNext");
+      const prog = document.getElementById("guideProgress");
+      prog.innerHTML = GUIDE_KEYS.map((_, i) => {
+        const cls = i === guideStep ? "on" : (i < guideStep ? "done" : "");
+        return `<span class="guide-dot ${cls}"></span>`;
+      }).join("");
+    }
+    function openGuide(fromStart) {
+      guideStep = 0;
+      renderGuide();
+      showView("guide");
+      if (fromStart) window.scrollTo(0, 0);
+    }
+
     function showView(name) {
-      if (name !== "home" && !userNation) {
+      const freeViews = { cover: 1, guide: 1, home: 1 };
+      if (!freeViews[name] && !userNation) {
         showDeny(t("denyNationFirst"));
         navFocus = "nation";
         name = "home";
         currentViewName = name;
+        setIntroChrome(name);
         Object.keys(views).forEach((k) => views[k].classList.toggle("show", k === name));
         updateTopNav();
         requestAnimationFrame(() => {
@@ -1657,6 +1900,7 @@
           navFocus = "nation";
           name = "home";
           currentViewName = name;
+          setIntroChrome(name);
           Object.keys(views).forEach((k) => views[k].classList.toggle("show", k === name));
           updateTopNav();
           requestAnimationFrame(() => {
@@ -1671,6 +1915,7 @@
         return;
       }
       currentViewName = name;
+      setIntroChrome(name);
       Object.keys(views).forEach((k) => views[k].classList.toggle("show", k === name));
       window.scrollTo(0, 0);
       updateTopNav();
@@ -1698,7 +1943,7 @@
         btn.classList.remove("active");
         if (nav === "home") {
           btn.disabled = false;
-          btn.classList.toggle("active", currentViewName === "home" && navFocus === "home");
+          btn.classList.toggle("active", (currentViewName === "home" && navFocus === "home") || currentViewName === "cover" || currentViewName === "guide");
         } else if (nav === "nation") {
           btn.disabled = false;
           btn.classList.toggle("active", navFocus === "nation");
@@ -1713,9 +1958,7 @@
     }
     function navigateTop(nav) {
       if (nav === "home") {
-        navFocus = "home";
-        showView("home");
-        window.scrollTo(0, 0);
+        enterAppHome();
         return;
       }
       if (nav === "nation") {
@@ -3266,7 +3509,20 @@
     document.getElementById("actBtn").onclick = reviewAct;
 
     document.getElementById("langToggle").onclick = () => setLang(uiLang === "en" ? "zh" : "en");
-    document.getElementById("navBrand").onclick = () => navigateTop("home");
+    document.getElementById("navBrand").onclick = () => { showView("cover"); };
+    document.getElementById("coverStart").onclick = () => openGuide(true);
+    document.getElementById("coverSkipGuide").onclick = () => enterAppHome();
+    document.getElementById("guideSkip").onclick = () => enterAppHome();
+    document.getElementById("guideNext").onclick = () => {
+      if (guideStep >= GUIDE_KEYS.length - 1) {
+        enterAppHome();
+        return;
+      }
+      guideStep += 1;
+      renderGuide();
+      window.scrollTo(0, 0);
+    };
+    document.getElementById("homeOpenGuide").onclick = () => openGuide(true);
     document.querySelectorAll(".top-nav-btn").forEach((btn) => {
       btn.onclick = () => navigateTop(btn.dataset.nav);
     });
@@ -3274,6 +3530,8 @@
       console.error("setLang failed:", e);
       renderHome();
     }
+    setIntroChrome(currentViewName);
+    if (currentViewName === "guide") renderGuide();
   </script>
 </body>
 </html>
